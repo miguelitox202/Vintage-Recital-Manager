@@ -1,0 +1,2822 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recital Fin de Año - Vintage, Taller integral de Música</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- SheetJS para exportar a Excel (.xlsx) real -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        vintage: {
+                            cream: '#FAF7F2',
+                            sand: '#F2ECE1',
+                            warm: '#E6DCCB',
+                            terracotta: '#C85A32',
+                            terracottaDark: '#A64420',
+                            amber: '#D4A359',
+                            forest: '#1E3A2F',
+                            forestLight: '#2B5041',
+                            ink: '#292524',
+                            muted: '#78716C'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Transición suave para colapsar y expandir el header */
+        #header-expanded-body {
+            display: grid;
+            grid-template-rows: 1fr;
+            transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+            opacity: 1;
+        }
+        #header-expanded-body > .header-expandable-inner {
+            overflow: hidden;
+        }
+        #main-header.is-collapsed #header-expanded-body {
+            grid-template-rows: 0fr;
+            opacity: 0;
+            pointer-events: none;
+        }
+        #header-collapsed-bar {
+            transition: opacity 0.25s ease, max-height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+    </style>
+</head>
+<body class="bg-vintage-cream text-vintage-ink min-h-screen flex flex-col selection:bg-vintage-terracotta selection:text-white">
+
+    <!-- Notificación Toast Flotante (Reemplaza alert()) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal de Confirmación Personalizado (Reemplaza confirm()) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-vintage-warm transform transition-all">
+            <div class="flex items-center gap-3 text-vintage-terracotta mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                <h3 id="confirm-title" class="text-lg font-bold text-vintage-ink">Confirmar acción</h3>
+            </div>
+            <p id="confirm-message" class="text-sm text-vintage-muted mb-6 leading-relaxed">¿Estás seguro de realizar esta acción?</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-vintage-ink bg-vintage-sand hover:bg-vintage-warm transition-colors">
+                    Cancelar
+                </button>
+                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-vintage-terracotta hover:bg-vintage-terracottaDark transition-colors shadow-sm">
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Edición de Participante -->
+    <div id="edit-participant-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-vintage-warm">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-vintage-forest flex items-center gap-2">
+                    <i data-lucide="user-pen" class="w-5 h-5 text-vintage-terracotta"></i>
+                    Editar Participante
+                </h3>
+                <button onclick="closeEditParticipantModal()" class="text-vintage-muted hover:text-vintage-ink p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="edit-participant-form" class="space-y-4">
+                <input type="hidden" id="edit-song-id">
+                <input type="hidden" id="edit-participant-id">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-vintage-muted mb-1">Estudiante</label>
+                    <input type="text" id="edit-p-student" list="students-datalist" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-vintage-cream border border-vintage-warm focus:border-vintage-terracotta focus:ring-2 focus:ring-vintage-terracotta/20 outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-vintage-muted mb-1">Instrumento / Rol</label>
+                    <input type="text" id="edit-p-instrument" list="instruments-datalist" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-vintage-cream border border-vintage-warm focus:border-vintage-terracotta focus:ring-2 focus:ring-vintage-terracotta/20 outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-vintage-muted mb-1">Profesor/a</label>
+                    <input type="text" id="edit-p-teacher" list="teachers-datalist" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-vintage-cream border border-vintage-warm focus:border-vintage-terracotta focus:ring-2 focus:ring-vintage-terracotta/20 outline-none text-sm font-medium">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeEditParticipantModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-vintage-sand hover:bg-vintage-warm transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-vintage-forest hover:bg-vintage-forestLight transition-colors">
+                        Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Edición de Canción -->
+    <div id="edit-song-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-vintage-warm">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-vintage-forest flex items-center gap-2">
+                    <i data-lucide="music" class="w-5 h-5 text-vintage-terracotta"></i>
+                    Editar Canción
+                </h3>
+                <button onclick="closeEditSongModal()" class="text-vintage-muted hover:text-vintage-ink p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="edit-song-form" class="space-y-4">
+                <input type="hidden" id="edit-s-id">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-vintage-muted mb-1">Título de la canción</label>
+                    <input type="text" id="edit-s-title" required
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-vintage-cream border border-vintage-warm focus:border-vintage-terracotta focus:ring-2 focus:ring-vintage-terracotta/20 outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-vintage-muted mb-1">Artista / Banda (Opcional)</label>
+                    <input type="text" id="edit-s-artist"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-vintage-cream border border-vintage-warm focus:border-vintage-terracotta focus:ring-2 focus:ring-vintage-terracotta/20 outline-none text-sm font-medium">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-vintage-muted mb-1">Notas técnicas / Ensamble (Opcional)</label>
+                    <input type="text" id="edit-s-notes" placeholder="Ej: Acústico, pista de fondo, afinación drop D..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-vintage-cream border border-vintage-warm focus:border-vintage-terracotta focus:ring-2 focus:ring-vintage-terracotta/20 outline-none text-sm font-medium">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeEditSongModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-vintage-sand hover:bg-vintage-warm transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-vintage-forest hover:bg-vintage-forestLight transition-colors">
+                        Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Configuración Nube / Google Sheets y Apps Script -->
+    <div id="cloud-modal" class="fixed inset-0 bg-black/55 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-vintage-warm my-8 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-vintage-sand">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                        <i data-lucide="cloud-cog" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-vintage-forest">Nube / Google Sheets (Compartido con Profes)</h3>
+                        <p class="text-xs text-vintage-muted">Sincronizá en tiempo real mediante Google Apps Script</p>
+                    </div>
+                </div>
+                <button onclick="closeCloudModal()" class="text-vintage-muted hover:text-vintage-ink p-1.5 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Estado actual de conexión -->
+            <div id="cloud-modal-status-banner" class="mt-4 p-3.5 rounded-xl bg-vintage-cream border border-vintage-warm flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 font-medium text-vintage-ink">
+                    <span id="modal-status-dot" class="w-2.5 h-2.5 rounded-full bg-stone-400"></span>
+                    <span id="modal-status-text">Modo local (sin nube configurada)</span>
+                </div>
+                <span id="modal-last-sync" class="text-vintage-muted"></span>
+            </div>
+
+            <!-- URL de Web App -->
+            <div class="mt-5 space-y-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-vintage-forest">
+                    URL de Web App de Google Apps Script
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <input type="url" id="apps-script-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+                        class="flex-1 px-3.5 py-2.5 rounded-xl bg-vintage-cream border border-vintage-warm focus:border-vintage-terracotta focus:ring-2 focus:ring-vintage-terracotta/20 outline-none text-xs sm:text-sm font-mono">
+                    <button type="button" onclick="saveAndTestCloudUrl()" class="px-4 py-2.5 rounded-xl bg-vintage-forest hover:bg-vintage-forestLight text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 shrink-0 transition-colors">
+                        <i data-lucide="plug-zap" class="w-4 h-4"></i>
+                        Guardar y Probar
+                    </button>
+                </div>
+                <p class="text-[11px] text-vintage-muted">
+                    Si pegás una URL válida, se guarda en este dispositivo y los cambios se sincronizan con la hoja <code class="bg-vintage-sand px-1 rounded">Vintage_DB</code>.
+                </p>
+            </div>
+
+            <!-- Link compartible para otros profes -->
+            <div class="mt-5 p-4 rounded-2xl bg-vintage-sand/60 border border-vintage-warm space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-bold uppercase tracking-wider text-vintage-forest flex items-center gap-1.5">
+                        <i data-lucide="share-2" class="w-3.5 h-3.5 text-vintage-terracotta"></i>
+                        Enlace para compartir con otros profesores
+                    </label>
+                </div>
+                <p class="text-xs text-vintage-muted">
+                    Al abrir este enlace, otros profes conectarán automáticamente con tu hoja de Google Sheets sin tener que configurar nada.
+                </p>
+                <div class="flex gap-2">
+                    <input type="text" id="shareable-link-input" readonly
+                        class="flex-1 px-3 py-2 rounded-xl bg-white border border-vintage-warm text-xs text-vintage-ink font-mono select-all">
+                    <button type="button" onclick="copyShareableLink()" class="px-3.5 py-2 rounded-xl bg-vintage-terracotta hover:bg-vintage-terracottaDark text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        Copiar Link
+                    </button>
+                </div>
+            </div>
+
+            <!-- Instrucciones paso a paso + Código Apps Script -->
+            <div class="mt-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-vintage-forest">
+                        Paso a paso para crear tu conexión en Google Sheets
+                    </h4>
+                    <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                        <i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i>
+                        Copiar Código Apps Script
+                    </button>
+                </div>
+
+                <ol class="text-xs text-vintage-ink space-y-1.5 bg-vintage-cream p-3.5 rounded-xl border border-vintage-warm list-decimal list-inside">
+                    <li>Creá una hoja nueva en <strong>Google Sheets</strong> (por ejemplo: <em>Recital Vintage</em>).</li>
+                    <li>En el menú superior, entrá a <strong>Extensiones &gt; Apps Script</strong>.</li>
+                    <li>Borrá lo que haya en el editor, pegá el código de abajo y guardá (<kbd class="px-1 bg-white border rounded">Ctrl/Cmd + S</kbd>).</li>
+                    <li>Tocá <strong>Implementar &gt; Nueva implementación</strong>, elegí tipo <strong>Aplicación web</strong>.</li>
+                    <li>En <em>Ejecutar como</em> elegí <strong>Yo</strong> y en <em>Quién tiene acceso</em> elegí <strong>Cualquier persona</strong>.</li>
+                    <li>Autorizá los permisos de tu cuenta de Google, tocá <strong>Implementar</strong> y copié la <strong>URL de la aplicación web</strong> arriba.</li>
+                </ol>
+
+                <pre id="apps-script-code-block" class="p-3.5 rounded-xl bg-stone-900 text-emerald-300 text-[11px] font-mono overflow-x-auto max-h-60 leading-relaxed select-all"></pre>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-vintage-sand flex justify-end gap-2">
+                <button type="button" onclick="closeCloudModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-vintage-forest hover:bg-vintage-forestLight text-white transition-colors">
+                    Listo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Datalists Globales para Autocompletado Inteligente -->
+    <datalist id="students-datalist"></datalist>
+    <datalist id="teachers-datalist"></datalist>
+    <datalist id="instruments-datalist">
+        <option value="Voz">
+        <option value="Coros">
+        <option value="Guitarra">
+        <option value="Guitarra Eléctrica">
+        <option value="Guitarra Criolla / Acústica">
+        <option value="Bajo">
+        <option value="Batería">
+        <option value="Teclado">
+        <option value="Piano">
+        <option value="Percusión">
+        <option value="Vientos">
+        <option value="Saxo">
+        <option value="Flauta">
+        <option value="Ukulele">
+        <option value="Violín">
+    </datalist>
+
+    <!-- Header Principal Colapsable / Expandible -->
+    <header id="main-header" class="bg-vintage-forest text-vintage-cream shadow-md sticky top-0 z-30 border-b border-white/10">
+        
+        <!-- BARRA COMPACTA (Visible únicamente cuando el header está colapsado, ~42px de alto) -->
+        <div id="header-collapsed-bar" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[42px] items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-6 h-6 rounded-lg bg-vintage-terracotta flex items-center justify-center shrink-0">
+                    <i data-lucide="disc-3" class="w-3.5 h-3.5 text-white"></i>
+                </div>
+                <span class="font-serif text-sm font-bold text-white tracking-tight truncate">Vintage · Recital</span>
+                <!-- Insignia de pestaña activa -->
+                <span id="collapsed-active-tab-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-vintage-terracotta/90 text-white shrink-0">
+                    1. Canciones
+                </span>
+                <!-- Punto indicador de estado de sincronización -->
+                <button onclick="openCloudModal()" title="Estado de sincronización con Google Sheets"
+                    class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors shrink-0">
+                    <span id="cloud-status-dot-compact" class="w-2 h-2 rounded-full bg-stone-400"></span>
+                </button>
+            </div>
+
+            <!-- Botón para expandir todo el cajón verde -->
+            <button type="button" onclick="toggleHeaderCollapse()" aria-expanded="false"
+                class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-vintage-forestLight hover:bg-white/20 text-vintage-cream text-xs font-semibold border border-white/15 transition-colors shrink-0">
+                <span>Mostrar menú</span>
+                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-vintage-amber"></i>
+            </button>
+        </div>
+
+        <!-- CUERPO EXPANDIDO COMPLETO -->
+        <div id="header-expanded-body">
+            <div class="header-expandable-inner">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3.5 pb-4">
+                    <!-- Fila superior: Marca + Botón Minimizar Barra -->
+                    <div class="flex items-start sm:items-center justify-between gap-3">
+                        <!-- Marca / Título -->
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-vintage-terracotta flex items-center justify-center shadow-inner shrink-0">
+                                <i data-lucide="disc-3" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h1 class="font-serif text-xl sm:text-2xl font-bold tracking-tight text-white">Vintage</h1>
+                                    <span class="text-[11px] sm:text-xs uppercase tracking-widest bg-vintage-forestLight text-vintage-warm px-2.5 py-0.5 rounded-full font-semibold border border-white/10">
+                                        Taller Integral de Música
+                                    </span>
+                                    <!-- Indicador de estado de Nube / Sincronización -->
+                                    <button onclick="openCloudModal()" id="cloud-status-pill" title="Configurar o ver estado de Google Sheets"
+                                        class="inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-full font-semibold bg-white/10 hover:bg-white/20 text-vintage-cream border border-white/15 transition-colors">
+                                        <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+                                        <span id="cloud-status-label">Local</span>
+                                    </button>
+                                </div>
+                                <p class="text-xs sm:text-sm text-vintage-warm/80 truncate">Organizador de Setlist y Participantes · Recital de Fin de Año</p>
+                            </div>
+                        </div>
+
+                        <!-- Botón visible para colapsar el header manualmente -->
+                        <button type="button" onclick="toggleHeaderCollapse()" aria-expanded="true"
+                            class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-vintage-forestLight hover:bg-white/20 text-vintage-cream text-xs font-semibold border border-white/15 transition-colors shrink-0 shadow-sm">
+                            <i data-lucide="chevron-up" class="w-4 h-4 text-vintage-amber"></i>
+                            <span>Minimizar barra</span>
+                        </button>
+                    </div>
+
+                    <!-- Fila intermedia: Botones de Acción Global -->
+                    <div class="mt-3.5 flex flex-wrap items-center gap-2">
+                        <button onclick="openCloudModal()" class="flex items-center gap-1.5 bg-vintage-terracotta hover:bg-vintage-terracottaDark text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
+                            <i data-lucide="cloud" class="w-4 h-4"></i>
+                            <span>Nube / Google Sheets</span>
+                        </button>
+
+                        <button onclick="syncFromCloud(true)" id="btn-sync-now" title="Traer datos actualizados desde Google Sheets"
+                            class="flex items-center gap-1.5 bg-vintage-forestLight hover:bg-white/15 text-vintage-cream px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-white/10 transition-colors active:scale-95">
+                            <i data-lucide="refresh-cw" id="sync-icon" class="w-4 h-4"></i>
+                            <span>Sincronizar</span>
+                        </button>
+
+                        <button onclick="pushToCloud(true)" id="btn-push-now" title="Subir y guardar cambios en Google Sheets"
+                            class="flex items-center gap-1.5 bg-sky-700 hover:bg-sky-600 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/10 transition-colors active:scale-95">
+                            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Guardar en Sheets</span>
+                        </button>
+
+                        <button onclick="exportToExcel()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                            <span>Descargar Excel (.xlsx)</span>
+                        </button>
+
+                        <!-- Menú de Herramientas / Respaldo -->
+                        <div class="relative">
+                            <button onclick="toggleToolsMenu()" id="tools-menu-btn" class="flex items-center gap-1.5 bg-vintage-forestLight hover:bg-white/15 text-vintage-cream px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-white/10 transition-colors">
+                                <i data-lucide="settings-2" class="w-4 h-4"></i>
+                                <span>Datos</span>
+                                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <div id="tools-dropdown" class="hidden absolute right-0 sm:left-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-vintage-warm py-2 text-vintage-ink z-40">
+                                <button onclick="exportBackupJSON()" class="w-full px-4 py-2.5 text-left text-sm hover:bg-vintage-cream flex items-center gap-2.5 transition-colors">
+                                    <i data-lucide="download" class="w-4 h-4 text-vintage-forest"></i>
+                                    Guardar respaldo (.json)
+                                </button>
+                                <label class="w-full px-4 py-2.5 text-left text-sm hover:bg-vintage-cream flex items-center gap-2.5 cursor-pointer transition-colors">
+                                    <i data-lucide="upload" class="w-4 h-4 text-vintage-forest"></i>
+                                    Restaurar respaldo (.json)
+                                    <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importBackupJSON(event)">
+                                </label>
+                                <div class="my-1 border-t border-vintage-sand"></div>
+                                <button onclick="loadSampleData()" class="w-full px-4 py-2.5 text-left text-sm hover:bg-vintage-cream flex items-center gap-2.5 text-amber-700 transition-colors">
+                                    <i data-lucide="sparkles" class="w-4 h-4"></i>
+                                    Cargar datos de ejemplo
+                                </button>
+                                <button onclick="confirmClearAll()" class="w-full px-4 py-2.5 text-left text-sm hover:bg-red-50 flex items-center gap-2.5 text-red-600 transition-colors">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    Borrar todo y empezar cero
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Barra de Pestañas de Navegación + Métricas Rápidas -->
+                    <div class="mt-4 pt-3.5 border-t border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                        <!-- Pestañas (3 secciones) -->
+                        <nav class="flex flex-wrap bg-vintage-forestLight/70 p-1 rounded-xl self-start gap-1">
+                            <button onclick="switchTab('setlist')" id="tab-setlist" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-vintage-terracotta text-white shadow-sm">
+                                <i data-lucide="list-music" class="w-4 h-4"></i>
+                                1. Carga por Canción
+                            </button>
+                            <button onclick="switchTab('attendance')" id="tab-attendance" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-vintage-warm hover:text-white">
+                                <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                                2. Control de Asistencia
+                            </button>
+                            <button onclick="switchTab('students')" id="tab-students" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-vintage-warm hover:text-white">
+                                <i data-lucide="users" class="w-4 h-4"></i>
+                                3. Resumen por Estudiante
+                            </button>
+                        </nav>
+
+                        <!-- Contadores en tiempo real -->
+                        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-vintage-warm">
+                            <div class="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-lg">
+                                <i data-lucide="music" class="w-4 h-4 text-vintage-amber"></i>
+                                <span><strong id="stat-songs" class="text-white font-bold">0</strong> temas</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-lg">
+                                <i data-lucide="user-check" class="w-4 h-4 text-emerald-400"></i>
+                                <span><strong id="stat-students" class="text-white font-bold">0</strong> alumnos</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-lg">
+                                <i data-lucide="calendar-check" class="w-4 h-4 text-sky-300"></i>
+                                <span><strong id="stat-sessions" class="text-white font-bold">0</strong> ensayos</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- =====================================================================
+             VISTA 1: GESTIÓN DE SETLIST Y CARGA TEMA POR TEMA
+             ===================================================================== -->
+        <section id="view-setlist" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Columna Izquierda: Lista de Canciones (Setlist) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-vintage-warm overflow-hidden flex flex-col">
+                <div class="p-5 bg-vintage-sand/60 border-b border-vintage-warm">
+                    <h2 class="font-serif text-lg font-bold text-vintage-forest flex items-center gap-2">
+                        <i data-lucide="disc" class="w-5 h-5 text-vintage-terracotta"></i>
+                        Lista de Canciones (Setlist)
+                    </h2>
+                    <p class="text-xs text-vintage-muted mt-0.5">Agregá los temas en orden y hacé clic en uno para cargar sus músicos.</p>
+
+                    <!-- Formulario rápido para agregar canción -->
+                    <form id="add-song-form" class="mt-4 space-y-2.5">
+                        <div class="flex gap-2">
+                            <input type="text" id="new-song-title" placeholder="Nombre de la canción..." required
+                                class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-vintage-warm focus:border-vintage-terracotta focus:ring-2 focus:ring-vintage-terracotta/20 outline-none text-sm font-medium placeholder:text-vintage-muted/60">
+                            <button type="submit" class="px-4 py-2.5 rounded-xl bg-vintage-forest hover:bg-vintage-forestLight text-white text-sm font-semibold flex items-center gap-1.5 shrink-0 transition-colors shadow-sm">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <span>Agregar</span>
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <input type="text" id="new-song-artist" placeholder="Artista / Banda (opcional)"
+                                class="px-3 py-2 rounded-xl bg-white/80 border border-vintage-warm/80 focus:border-vintage-terracotta outline-none text-xs placeholder:text-vintage-muted/60">
+                            <input type="text" id="new-song-notes" placeholder="Notas (ej: Ensamble, Acústico)"
+                                class="px-3 py-2 rounded-xl bg-white/80 border border-vintage-warm/80 focus:border-vintage-terracotta outline-none text-xs placeholder:text-vintage-muted/60">
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Contenedor de la lista de canciones -->
+                <div id="songs-list-container" class="divide-y divide-vintage-sand max-h-[62vh] overflow-y-auto">
+                    <!-- Se renderiza dinámicamente con JS -->
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Detalle de Canción Seleccionada y Carga de Estudiantes -->
+            <div class="lg:col-span-7">
+                <div id="song-detail-panel" class="bg-white rounded-2xl shadow-sm border border-vintage-warm overflow-hidden">
+                    <!-- Se renderiza dinámicamente según la canción activa -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- =====================================================================
+             VISTA 2: CONTROL DE ASISTENCIA A ENSAYOS
+             ===================================================================== -->
+        <section id="view-attendance" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Columna Izquierda: Fechas / Jornadas de Ensayo -->
+            <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-vintage-warm overflow-hidden flex flex-col">
+                <div class="p-5 bg-vintage-sand/60 border-b border-vintage-warm">
+                    <h2 class="font-serif text-lg font-bold text-vintage-forest flex items-center gap-2">
+                        <i data-lucide="calendar-days" class="w-5 h-5 text-vintage-terracotta"></i>
+                        Jornadas de Ensayo
+                    </h2>
+                    <p class="text-xs text-vintage-muted mt-0.5">Creá una fecha de ensayo para tomar asistencia a los alumnos.</p>
+
+                    <!-- Formulario nueva sesión de ensayo -->
+                    <form id="add-session-form" class="mt-4 space-y-2.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-vintage-muted mb-1">Fecha *</label>
+                                <input type="date" id="new-session-date" required
+                                    class="w-full px-3 py-2 rounded-xl bg-white border border-vintage-warm focus:border-vintage-terracotta outline-none text-xs font-medium">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-vintage-muted mb-1">Etiqueta / Nombre</label>
+                                <input type="text" id="new-session-label" placeholder="Ej: Ensayo General 1"
+                                    class="w-full px-3 py-2 rounded-xl bg-white border border-vintage-warm focus:border-vintage-terracotta outline-none text-xs font-medium">
+                            </div>
+                        </div>
+
+                        <!-- Selector opcional de canciones ensayadas ese día -->
+                        <div class="pt-1">
+                            <button type="button" onclick="toggleSessionSongsPicker()" class="text-xs font-semibold text-vintage-forest hover:text-vintage-terracotta flex items-center gap-1.5 transition-colors">
+                                <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+                                <span id="session-songs-picker-label">Temas convocados: Todos los del recital</span>
+                                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <div id="session-songs-picker-box" class="hidden mt-2 p-3 rounded-xl bg-white border border-vintage-warm max-h-40 overflow-y-auto space-y-1.5">
+                                <p class="text-[11px] text-vintage-muted mb-1">Si no marcás ninguno, se convoca a todos los alumnos:</p>
+                                <div id="session-songs-checkboxes" class="space-y-1"></div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-vintage-forest hover:bg-vintage-forestLight text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-sm">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Crear Fecha de Ensayo</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Lista de Sesiones de Ensayo -->
+                <div id="sessions-list-container" class="divide-y divide-vintage-sand max-h-[58vh] overflow-y-auto">
+                    <!-- Se renderiza dinámicamente -->
+                </div>
+            </div>
+
+            <!-- Columna Derecha: Planilla de Toma de Asistencia -->
+            <div class="lg:col-span-8">
+                <div id="attendance-detail-panel" class="bg-white rounded-2xl shadow-sm border border-vintage-warm overflow-hidden">
+                    <!-- Se renderiza dinámicamente -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- =====================================================================
+             VISTA 3: RESUMEN POR ESTUDIANTE
+             ===================================================================== -->
+        <section id="view-students" class="hidden space-y-6">
+            <!-- Cabecera y Filtros de Estudiantes -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-vintage-warm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-serif text-xl font-bold text-vintage-forest flex items-center gap-2">
+                        <i data-lucide="users" class="w-5 h-5 text-vintage-terracotta"></i>
+                        Resumen Consolidado por Estudiante
+                    </h2>
+                    <p class="text-xs sm:text-sm text-vintage-muted mt-0.5">
+                        Listado automático de alumnos únicos, temas en los que participa y su historial de asistencia a ensayos.
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto">
+                    <!-- Buscador -->
+                    <div class="relative flex-1 sm:w-64">
+                        <i data-lucide="search" class="w-4 h-4 text-vintage-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="student-search-input" oninput="renderStudentsSummary()" placeholder="Buscar alumno, instrumento o profe..."
+                            class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-vintage-cream border border-vintage-warm focus:border-vintage-terracotta outline-none text-sm">
+                    </div>
+                    <!-- Ordenar por -->
+                    <select id="student-sort-select" onchange="renderStudentsSummary()"
+                        class="px-3.5 py-2.5 rounded-xl bg-vintage-cream border border-vintage-warm focus:border-vintage-terracotta outline-none text-sm font-medium text-vintage-ink">
+                        <option value="name-asc">Ordenar: A - Z</option>
+                        <option value="count-desc">Más canciones primero</option>
+                        <option value="attendance-asc">Menor asistencia primero</option>
+                        <option value="attendance-desc">Mayor asistencia primero</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Grid de Tarjetas de Estudiantes -->
+            <div id="students-summary-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Se renderiza dinámicamente con JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer discreto -->
+    <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center text-xs text-vintage-muted border-t border-vintage-warm/60 mt-8">
+        <p>Vintage, Taller integral de Música · Caché local automática y sincronización compartida con Google Sheets.</p>
+    </footer>
+
+    <!-- =========================================================================
+         LÓGICA JAVASCRIPT DE LA APLICACIÓN
+         ========================================================================= -->
+    <script>
+        // --- ESTADO GLOBAL Y PERSISTENCIA ---
+        const STORAGE_KEY = 'vintage_recital_data_v1';
+        const CLOUD_URL_KEY = 'vintage_recital_sheets_url_v1';
+        const CLOUD_LAST_SYNC_KEY = 'vintage_recital_last_sync_v1';
+        const HEADER_COLLAPSED_KEY = 'vintage_recital_header_collapsed_v1';
+
+        const APPS_SCRIPT_TEMPLATE = `function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('Vintage_DB');
+    if (!sheet) {
+      sheet = ss.insertSheet('Vintage_DB');
+      sheet.appendRow(['key', 'json_data', 'updated_at']);
+    }
+    const data = sheet.getDataRange().getValues();
+    let payload = { songs: [], rehearsals: [], updatedAt: null };
+    for (let i = 1; i < data.length; i++) {
+      if (data[i][0] === 'state' && data[i][1]) {
+        payload = JSON.parse(data[i][1]);
+        payload.updatedAt = data[i][2] || payload.updatedAt || null;
+        break;
+      }
+    }
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, data: payload }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents);
+    const stateObj = body.data || body;
+    const nowIso = new Date().toISOString();
+    stateObj.updatedAt = nowIso;
+
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('Vintage_DB');
+    if (!sheet) {
+      sheet = ss.insertSheet('Vintage_DB');
+      sheet.appendRow(['key', 'json_data', 'updated_at']);
+    }
+
+    const data = sheet.getDataRange().getValues();
+    let rowIndex = -1;
+    for (let i = 1; i < data.length; i++) {
+      if (data[i][0] === 'state') {
+        rowIndex = i + 1;
+        break;
+      }
+    }
+
+    const serialized = JSON.stringify(stateObj);
+    if (rowIndex > 0) {
+      sheet.getRange(rowIndex, 2).setValue(serialized);
+      sheet.getRange(rowIndex, 3).setValue(nowIso);
+    } else {
+      sheet.appendRow(['state', serialized, nowIso]);
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true, updatedAt: nowIso }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+        let appState = {
+            songs: [],
+            rehearsals: [], // { id, date, label, songIds: [], records: { [studentKey]: { status: 'present'|'absent'|'late', note: '' } } }
+            selectedSongId: null,
+            selectedSessionId: null,
+            attendanceSubMode: 'students', // 'students' | 'songs'
+            activeTab: 'setlist',
+            updatedAt: null
+        };
+
+        let cloudConfig = {
+            url: '',
+            status: 'local', // 'local' | 'syncing' | 'connected' | 'error'
+            statusText: 'Modo local (sin nube configurada)',
+            lastSync: ''
+        };
+
+        let isHeaderCollapsed = false;
+        let autoPushTimer = null;
+        let isApplyingRemoteState = false;
+
+        // --- CONTROL DE HEADER COLAPSABLE / EXPANDIBLE ---
+        const TAB_BADGE_NAMES = {
+            setlist: '1. Canciones',
+            attendance: '2. Asistencia',
+            students: '3. Resumen'
+        };
+
+        function updateCollapsedTabBadge(tabKey) {
+            const badge = document.getElementById('collapsed-active-tab-badge');
+            if (badge) {
+                badge.textContent = TAB_BADGE_NAMES[tabKey] || '1. Canciones';
+            }
+        }
+
+        function applyHeaderCollapseState(collapsed, persist = true) {
+            isHeaderCollapsed = Boolean(collapsed);
+            const header = document.getElementById('main-header');
+            const collapsedBar = document.getElementById('header-collapsed-bar');
+            const dropdown = document.getElementById('tools-dropdown');
+
+            if (!header || !collapsedBar) return;
+
+            if (isHeaderCollapsed) {
+                header.classList.add('is-collapsed');
+                collapsedBar.classList.remove('hidden');
+                collapsedBar.classList.add('flex');
+                if (dropdown) dropdown.classList.add('hidden');
+            } else {
+                header.classList.remove('is-collapsed');
+                collapsedBar.classList.add('hidden');
+                collapsedBar.classList.remove('flex');
+            }
+
+            if (persist) {
+                try {
+                    localStorage.setItem(HEADER_COLLAPSED_KEY, isHeaderCollapsed ? '1' : '0');
+                } catch (e) {
+                    console.warn('No se pudo guardar preferencia de barra:', e);
+                }
+            }
+        }
+
+        function toggleHeaderCollapse() {
+            applyHeaderCollapseState(!isHeaderCollapsed, true);
+        }
+
+        function loadHeaderCollapsePreference() {
+            try {
+                const saved = localStorage.getItem(HEADER_COLLAPSED_KEY);
+                applyHeaderCollapseState(saved === '1', false);
+            } catch (e) {
+                applyHeaderCollapseState(false, false);
+            }
+        }
+
+        // Obtener fecha de hoy en formato YYYY-MM-DD local
+        function getTodayISO() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+        }
+
+        // Formatear fecha YYYY-MM-DD a DD/MM/YYYY
+        function formatDateDisplay(isoDate) {
+            if (!isoDate) return '';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function formatTimestampShort(isoStr) {
+            if (!isoStr) return '';
+            const d = new Date(isoStr);
+            if (isNaN(d.getTime())) return '';
+            return d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        // Generar ID único
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
+        }
+
+        // Normalizar texto para agrupar nombres (ej: "  juan pérez " -> "Juan Pérez")
+        function formatProperName(str) {
+            if (!str) return '';
+            return str
+                .trim()
+                .replace(/\s+/g, ' ')
+                .split(' ')
+                .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+                .join(' ');
+        }
+
+        function normalizeKey(str) {
+            return (str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+
+        // --- NUBE / GOOGLE SHEETS (APPS SCRIPT) ---
+        function isValidAppsScriptUrl(url) {
+            if (!url) return false;
+            const trimmed = url.trim();
+            return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(trimmed) ||
+                   /^https:\/\/script\.googleusercontent\.com\/macros\/s\/.+/i.test(trimmed) ||
+                   /^https:\/\/script\.google\.com\/macros\/.+/i.test(trimmed);
+        }
+
+        function loadCloudUrlFromEnvOrStorage() {
+            // 1. Revisar query (?api=... o ?sheetsUrl=...) o hash (#api=... o #sheetsUrl=...)
+            try {
+                const params = new URLSearchParams(window.location.search);
+                let sharedUrl = params.get('api') || params.get('sheetsUrl') || params.get('url');
+
+                if (!sharedUrl && window.location.hash) {
+                    const hashRaw = window.location.hash.startsWith('#') ? window.location.hash.slice(1) : window.location.hash;
+                    const hashParams = new URLSearchParams(hashRaw);
+                    sharedUrl = hashParams.get('api') || hashParams.get('sheetsUrl') || hashParams.get('url');
+                }
+
+                if (sharedUrl && isValidAppsScriptUrl(sharedUrl.trim())) {
+                    cloudConfig.url = sharedUrl.trim();
+                    localStorage.setItem(CLOUD_URL_KEY, cloudConfig.url);
+                    return;
+                }
+            } catch (e) {
+                console.warn('No se pudo leer parámetro de URL compartida:', e);
+            }
+
+            // 2. Fallback a localStorage
+            const savedUrl = localStorage.getItem(CLOUD_URL_KEY);
+            if (savedUrl) {
+                cloudConfig.url = savedUrl.trim();
+            }
+
+            const savedSync = localStorage.getItem(CLOUD_LAST_SYNC_KEY);
+            if (savedSync) {
+                cloudConfig.lastSync = savedSync;
+            }
+        }
+
+        function setCloudStatus(status, customText) {
+            cloudConfig.status = status;
+            if (customText) {
+                cloudConfig.statusText = customText;
+            } else if (!cloudConfig.url) {
+                cloudConfig.statusText = 'Modo local (sin nube configurada)';
+            } else if (status === 'syncing') {
+                cloudConfig.statusText = 'Sincronizando con Google Sheets...';
+            } else if (status === 'connected') {
+                cloudConfig.statusText = 'Conectado a Google Sheets';
+            } else if (status === 'error') {
+                cloudConfig.statusText = 'Error de conexión (guardado en caché local)';
+            }
+
+            const dotHeader = document.getElementById('cloud-status-dot');
+            const dotCompact = document.getElementById('cloud-status-dot-compact');
+            const labelHeader = document.getElementById('cloud-status-label');
+            const dotModal = document.getElementById('modal-status-dot');
+            const textModal = document.getElementById('modal-status-text');
+            const lastSyncModal = document.getElementById('modal-last-sync');
+
+            const dotColors = {
+                local: 'bg-stone-400',
+                syncing: 'bg-amber-400 animate-pulse',
+                connected: 'bg-emerald-400',
+                error: 'bg-red-400'
+            };
+
+            const shortLabels = {
+                local: 'Local',
+                syncing: 'Sincronizando...',
+                connected: 'Sheets conectado',
+                error: 'Sin conexión Sheets'
+            };
+
+            const colorClass = dotColors[status] || 'bg-stone-400';
+            if (dotHeader) dotHeader.className = `w-2 h-2 rounded-full ${colorClass}`;
+            if (dotCompact) dotCompact.className = `w-2 h-2 rounded-full ${colorClass}`;
+            if (labelHeader) labelHeader.textContent = shortLabels[status] || 'Local';
+            if (dotModal) dotModal.className = `w-2.5 h-2.5 rounded-full ${colorClass}`;
+            if (textModal) textModal.textContent = cloudConfig.statusText;
+            if (lastSyncModal) {
+                lastSyncModal.textContent = cloudConfig.lastSync
+                    ? `Última sync: ${formatTimestampShort(cloudConfig.lastSync)}`
+                    : '';
+            }
+        }
+
+        function buildShareableLink(url) {
+            const base = `${window.location.origin}${window.location.pathname}`;
+            if (!url) return base;
+            return `${base}?api=${encodeURIComponent(url.trim())}`;
+        }
+
+        function openCloudModal() {
+            const modal = document.getElementById('cloud-modal');
+            const urlInput = document.getElementById('apps-script-url-input');
+            const shareInput = document.getElementById('shareable-link-input');
+            const codeBlock = document.getElementById('apps-script-code-block');
+
+            if (urlInput) urlInput.value = cloudConfig.url || '';
+            if (shareInput) shareInput.value = buildShareableLink(cloudConfig.url || '');
+            if (codeBlock) codeBlock.textContent = APPS_SCRIPT_TEMPLATE;
+
+            setCloudStatus(cloudConfig.url ? cloudConfig.status : 'local');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons({ root: modal });
+        }
+
+        function closeCloudModal() {
+            const modal = document.getElementById('cloud-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function saveAndTestCloudUrl() {
+            const input = document.getElementById('apps-script-url-input');
+            const url = (input?.value || '').trim();
+
+            if (!url) {
+                cloudConfig.url = '';
+                localStorage.removeItem(CLOUD_URL_KEY);
+                document.getElementById('shareable-link-input').value = buildShareableLink('');
+                setCloudStatus('local', 'Modo local (URL de Sheets eliminada)');
+                showToast('URL removida; trabajando en modo local', 'info');
+                return;
+            }
+
+            if (!isValidAppsScriptUrl(url)) {
+                showToast('La URL debe ser una Web App válida de Google Apps Script (.../exec)', 'error');
+                return;
+            }
+
+            cloudConfig.url = url;
+            localStorage.setItem(CLOUD_URL_KEY, url);
+            document.getElementById('shareable-link-input').value = buildShareableLink(url);
+
+            const pulled = await syncFromCloud(true);
+            if (pulled) {
+                // Si la nube estaba vacía y tenemos datos locales, subimos los locales
+                if (appState.songs.length > 0 || appState.rehearsals.length > 0) {
+                    await pushToCloud(false);
+                }
+                showToast('Conectado a Google Sheets y sincronizado');
+            }
+        }
+
+        function copyToClipboardFallback(text, successMsg) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (e) {
+                showToast('No se pudo copiar automáticamente', 'error');
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function copyShareableLink() {
+            const input = document.getElementById('shareable-link-input');
+            const link = (input?.value || '').trim();
+            if (!link) return;
+            copyToClipboardFallback(link, 'Enlace para profes copiado al portapapeles');
+        }
+
+        function copyAppsScriptCode() {
+            copyToClipboardFallback(APPS_SCRIPT_TEMPLATE, 'Código de Google Apps Script copiado');
+        }
+
+        function applyCloudPayload(payload) {
+            if (!payload || typeof payload !== 'object') return;
+            isApplyingRemoteState = true;
+            try {
+                if (Array.isArray(payload.songs)) {
+                    appState.songs = payload.songs;
+                }
+                if (Array.isArray(payload.rehearsals)) {
+                    appState.rehearsals = payload.rehearsals;
+                }
+                if (payload.updatedAt) {
+                    appState.updatedAt = payload.updatedAt;
+                }
+                if (!appState.songs.some(s => s.id === appState.selectedSongId)) {
+                    appState.selectedSongId = appState.songs[0]?.id || null;
+                }
+                if (!appState.rehearsals.some(r => r.id === appState.selectedSessionId)) {
+                    appState.selectedSessionId = appState.rehearsals[0]?.id || null;
+                }
+
+                // Guardar en caché local sin disparar nuevo push automático
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                renderAll();
+            } finally {
+                isApplyingRemoteState = false;
+            }
+        }
+
+        async function syncFromCloud(showFeedback = false) {
+            if (!cloudConfig.url) {
+                if (showFeedback) {
+                    showToast('Configurá primero la URL de Google Sheets en "Nube / Google Sheets"', 'info');
+                    openCloudModal();
+                }
+                return false;
+            }
+
+            setCloudStatus('syncing');
+            const icon = document.getElementById('sync-icon');
+            if (icon) icon.classList.add('animate-spin');
+
+            try {
+                const separator = cloudConfig.url.includes('?') ? '&' : '?';
+                const endpoint = `${cloudConfig.url}${separator}t=${Date.now()}`;
+                const response = await fetch(endpoint, { method: 'GET', redirect: 'follow' });
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+                const json = await response.json();
+                if (!json || json.ok === false) {
+                    throw new Error(json?.error || 'Respuesta inválida de Apps Script');
+                }
+
+                const remoteData = json.data || {};
+                const hasRemoteContent = Array.isArray(remoteData.songs) &&
+                    (remoteData.songs.length > 0 || (Array.isArray(remoteData.rehearsals) && remoteData.rehearsals.length > 0));
+
+                if (hasRemoteContent) {
+                    applyCloudPayload(remoteData);
+                } else if (appState.songs.length === 0 && appState.rehearsals.length === 0 && Array.isArray(remoteData.songs)) {
+                    applyCloudPayload(remoteData);
+                }
+
+                cloudConfig.lastSync = new Date().toISOString();
+                localStorage.setItem(CLOUD_LAST_SYNC_KEY, cloudConfig.lastSync);
+                setCloudStatus('connected');
+                if (showFeedback) showToast('Datos sincronizados desde Google Sheets');
+                return true;
+            } catch (err) {
+                console.error('Error al sincronizar desde Sheets:', err);
+                setCloudStatus('error');
+                if (showFeedback) showToast('No se pudo conectar con Google Sheets; se mantiene la caché local', 'error');
+                return false;
+            } finally {
+                if (icon) icon.classList.remove('animate-spin');
+            }
+        }
+
+        async function pushToCloud(showFeedback = false) {
+            if (!cloudConfig.url) {
+                if (showFeedback) {
+                    showToast('Configurá la URL de Google Sheets para guardar en la nube', 'info');
+                    openCloudModal();
+                }
+                return false;
+            }
+
+            setCloudStatus('syncing', 'Guardando en Google Sheets...');
+            try {
+                appState.updatedAt = new Date().toISOString();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+                const response = await fetch(cloudConfig.url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'saveState',
+                        data: {
+                            songs: appState.songs,
+                            rehearsals: appState.rehearsals,
+                            updatedAt: appState.updatedAt
+                        }
+                    }),
+                    redirect: 'follow'
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const result = await response.json();
+                if (!result || result.ok === false) {
+                    throw new Error(result?.error || 'Error al guardar en Sheets');
+                }
+
+                cloudConfig.lastSync = result.updatedAt || appState.updatedAt;
+                localStorage.setItem(CLOUD_LAST_SYNC_KEY, cloudConfig.lastSync);
+                setCloudStatus('connected');
+                if (showFeedback) showToast('Guardado en Google Sheets correctamente');
+                return true;
+            } catch (err) {
+                console.error('Error al guardar en Sheets:', err);
+                setCloudStatus('error');
+                if (showFeedback) showToast('Error al guardar en Sheets; tus datos están a salvo en caché local', 'error');
+                return false;
+            }
+        }
+
+        function scheduleAutoCloudPush() {
+            if (isApplyingRemoteState || !cloudConfig.url) return;
+            if (autoPushTimer) clearTimeout(autoPushTimer);
+            autoPushTimer = setTimeout(() => {
+                pushToCloud(false);
+            }, 900);
+        }
+
+        // Guardar en localStorage + programar guardado en nube si está configurada
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                updateGlobalStatsAndDatalists();
+                scheduleAutoCloudPush();
+            } catch (e) {
+                console.error('Error al guardar en localStorage:', e);
+                showToast('No se pudo guardar localmente (memoria llena)', 'error');
+            }
+        }
+
+        // Cargar desde localStorage
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.songs)) {
+                        appState.songs = parsed.songs;
+                        appState.rehearsals = Array.isArray(parsed.rehearsals) ? parsed.rehearsals : [];
+                        appState.selectedSongId = parsed.selectedSongId || (appState.songs[0]?.id || null);
+                        appState.selectedSessionId = parsed.selectedSessionId || (appState.rehearsals[0]?.id || null);
+                        appState.attendanceSubMode = parsed.attendanceSubMode || 'students';
+                        appState.updatedAt = parsed.updatedAt || null;
+                    }
+                }
+            } catch (e) {
+                console.error('Error al leer localStorage:', e);
+            }
+        }
+
+        // --- NOTIFICACIONES TOAST Y MODALES PERSONALIZADOS ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-vintage-forest text-white border-vintage-forestLight',
+                info: 'bg-vintage-ink text-white border-stone-700',
+                error: 'bg-red-600 text-white border-red-700'
+            };
+            const icons = {
+                success: 'check-circle-2',
+                info: 'info',
+                error: 'alert-circle'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
+                <span>${escapeHTML(message)}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons({ root: toast });
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        let confirmCallback = null;
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onConfirm;
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
+        }
+
+        document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+            if (confirmCallback) confirmCallback();
+            closeConfirmModal();
+        });
+
+        // Escapar HTML para evitar XSS
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // --- NAVEGACIÓN ENTRE PESTAÑAS ---
+        function switchTab(tab) {
+            appState.activeTab = tab;
+            updateCollapsedTabBadge(tab);
+
+            const views = {
+                setlist: document.getElementById('view-setlist'),
+                attendance: document.getElementById('view-attendance'),
+                students: document.getElementById('view-students')
+            };
+            const tabs = {
+                setlist: document.getElementById('tab-setlist'),
+                attendance: document.getElementById('tab-attendance'),
+                students: document.getElementById('tab-students')
+            };
+
+            const activeClass = 'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-vintage-terracotta text-white shadow-sm';
+            const inactiveClass = 'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-vintage-warm hover:text-white';
+
+            Object.keys(views).forEach(key => {
+                if (key === tab) {
+                    views[key].classList.remove('hidden');
+                    tabs[key].className = activeClass;
+                } else {
+                    views[key].classList.add('hidden');
+                    tabs[key].className = inactiveClass;
+                }
+            });
+
+            if (tab === 'setlist') {
+                renderAll();
+            } else if (tab === 'attendance') {
+                renderSessionSongsCheckboxes();
+                renderAttendanceView();
+            } else if (tab === 'students') {
+                renderStudentsSummary();
+            }
+        }
+
+        // --- MENÚ DE HERRAMIENTAS / RESPALDO ---
+        function toggleToolsMenu() {
+            const dropdown = document.getElementById('tools-dropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        document.addEventListener('click', (e) => {
+            const btn = document.getElementById('tools-menu-btn');
+            const dropdown = document.getElementById('tools-dropdown');
+            if (btn && dropdown && !btn.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        // --- GESTIÓN DE CANCIONES (SETLIST) ---
+        document.getElementById('add-song-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const titleInput = document.getElementById('new-song-title');
+            const artistInput = document.getElementById('new-song-artist');
+            const notesInput = document.getElementById('new-song-notes');
+
+            const title = titleInput.value.trim();
+            if (!title) return;
+
+            const newSong = {
+                id: generateId(),
+                title: title,
+                artist: artistInput.value.trim(),
+                notes: notesInput.value.trim(),
+                participants: []
+            };
+
+            appState.songs.push(newSong);
+            appState.selectedSongId = newSong.id;
+
+            titleInput.value = '';
+            artistInput.value = '';
+            notesInput.value = '';
+
+            saveState();
+            renderAll();
+            showToast(`Canción "${newSong.title}" agregada al setlist`);
+
+            setTimeout(() => {
+                const studentInput = document.getElementById('quick-student-input');
+                if (studentInput) studentInput.focus();
+            }, 50);
+        });
+
+        function selectSong(songId) {
+            appState.selectedSongId = songId;
+            saveState();
+            renderSongsList();
+            renderSongDetail();
+        }
+
+        function moveSong(index, direction, event) {
+            event.stopPropagation();
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= appState.songs.length) return;
+
+            const temp = appState.songs[index];
+            appState.songs[index] = appState.songs[newIndex];
+            appState.songs[newIndex] = temp;
+
+            saveState();
+            renderAll();
+        }
+
+        function deleteSong(songId, event) {
+            event.stopPropagation();
+            const song = appState.songs.find(s => s.id === songId);
+            if (!song) return;
+
+            openConfirmModal(
+                'Eliminar canción',
+                `¿Querés eliminar "${song.title}" y sus ${song.participants.length} participante(s) del setlist?`,
+                () => {
+                    appState.songs = appState.songs.filter(s => s.id !== songId);
+                    if (appState.selectedSongId === songId) {
+                        appState.selectedSongId = appState.songs[0]?.id || null;
+                    }
+                    saveState();
+                    renderAll();
+                    showToast('Canción eliminada', 'info');
+                }
+            );
+        }
+
+        // Edición de canción
+        function openEditSongModal(songId, event) {
+            if (event) event.stopPropagation();
+            const song = appState.songs.find(s => s.id === songId);
+            if (!song) return;
+
+            document.getElementById('edit-s-id').value = song.id;
+            document.getElementById('edit-s-title').value = song.title;
+            document.getElementById('edit-s-artist').value = song.artist || '';
+            document.getElementById('edit-s-notes').value = song.notes || '';
+
+            const modal = document.getElementById('edit-song-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditSongModal() {
+            const modal = document.getElementById('edit-song-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('edit-song-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-s-id').value;
+            const song = appState.songs.find(s => s.id === id);
+            if (!song) return;
+
+            song.title = document.getElementById('edit-s-title').value.trim();
+            song.artist = document.getElementById('edit-s-artist').value.trim();
+            song.notes = document.getElementById('edit-s-notes').value.trim();
+
+            saveState();
+            closeEditSongModal();
+            renderAll();
+            showToast('Canción actualizada');
+        });
+
+        // --- GESTIÓN DE PARTICIPANTES EN LA CANCIÓN ---
+        function handleAddParticipant(e) {
+            e.preventDefault();
+            const song = appState.songs.find(s => s.id === appState.selectedSongId);
+            if (!song) return;
+
+            const studentEl = document.getElementById('quick-student-input');
+            const instrumentEl = document.getElementById('quick-instrument-input');
+            const teacherEl = document.getElementById('quick-teacher-input');
+
+            const studentName = formatProperName(studentEl.value);
+            const instrument = formatProperName(instrumentEl.value);
+            const teacher = formatProperName(teacherEl.value);
+
+            if (!studentName || !instrument || !teacher) return;
+
+            song.participants.push({
+                id: generateId(),
+                studentName,
+                instrument,
+                teacher
+            });
+
+            studentEl.value = '';
+            instrumentEl.value = '';
+            teacherEl.value = '';
+
+            saveState();
+            renderSongsList();
+            renderSongDetail();
+            showToast(`${studentName} agregado/a a "${song.title}"`);
+
+            setTimeout(() => {
+                const nextInput = document.getElementById('quick-student-input');
+                if (nextInput) nextInput.focus();
+            }, 30);
+        }
+
+        function setQuickInstrument(instrumentName) {
+            const instInput = document.getElementById('quick-instrument-input');
+            if (instInput) {
+                instInput.value = instrumentName;
+                const teacherInput = document.getElementById('quick-teacher-input');
+                if (teacherInput && !teacherInput.value) {
+                    teacherInput.focus();
+                }
+            }
+        }
+
+        function removeParticipant(songId, participantId) {
+            const song = appState.songs.find(s => s.id === songId);
+            if (!song) return;
+
+            song.participants = song.participants.filter(p => p.id !== participantId);
+            saveState();
+            renderSongsList();
+            renderSongDetail();
+            showToast('Participante quitado de la canción', 'info');
+        }
+
+        // Edición de Participante
+        function openEditParticipantModal(songId, participantId) {
+            const song = appState.songs.find(s => s.id === songId);
+            if (!song) return;
+            const participant = song.participants.find(p => p.id === participantId);
+            if (!participant) return;
+
+            document.getElementById('edit-song-id').value = songId;
+            document.getElementById('edit-participant-id').value = participantId;
+            document.getElementById('edit-p-student').value = participant.studentName;
+            document.getElementById('edit-p-instrument').value = participant.instrument;
+            document.getElementById('edit-p-teacher').value = participant.teacher;
+
+            const modal = document.getElementById('edit-participant-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeEditParticipantModal() {
+            const modal = document.getElementById('edit-participant-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('edit-participant-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const songId = document.getElementById('edit-song-id').value;
+            const participantId = document.getElementById('edit-participant-id').value;
+
+            const song = appState.songs.find(s => s.id === songId);
+            if (!song) return;
+            const participant = song.participants.find(p => p.id === participantId);
+            if (!participant) return;
+
+            participant.studentName = formatProperName(document.getElementById('edit-p-student').value);
+            participant.instrument = formatProperName(document.getElementById('edit-p-instrument').value);
+            participant.teacher = formatProperName(document.getElementById('edit-p-teacher').value);
+
+            saveState();
+            closeEditParticipantModal();
+            renderAll();
+            showToast('Datos del participante actualizados');
+        });
+
+        // --- CÁLCULO DE ESTADÍSTICAS Y RESUMEN POR ESTUDIANTE ---
+        function getStudentsAggregatedData() {
+            const studentsMap = new Map();
+
+            appState.songs.forEach((song, songIndex) => {
+                const orderNum = songIndex + 1;
+                song.participants.forEach(p => {
+                    const key = normalizeKey(p.studentName);
+                    if (!key) return;
+
+                    if (!studentsMap.has(key)) {
+                        studentsMap.set(key, {
+                            key: key,
+                            displayName: p.studentName,
+                            appearances: [],
+                            teachersSet: new Set(),
+                            instrumentsSet: new Set()
+                        });
+                    }
+
+                    const entry = studentsMap.get(key);
+                    entry.appearances.push({
+                        songOrder: orderNum,
+                        songId: song.id,
+                        songTitle: song.title,
+                        songArtist: song.artist,
+                        instrument: p.instrument,
+                        teacher: p.teacher
+                    });
+                    if (p.teacher) entry.teachersSet.add(p.teacher);
+                    if (p.instrument) entry.instrumentsSet.add(p.instrument);
+                });
+            });
+
+            const result = Array.from(studentsMap.values()).map(st => {
+                let summonedCount = 0;
+                let presentCount = 0;
+                let lateCount = 0;
+                let absentCount = 0;
+                const missedDates = [];
+                const sessionHistory = [];
+
+                const sortedSessions = [...appState.rehearsals].sort((a, b) => a.date.localeCompare(b.date));
+
+                sortedSessions.forEach(session => {
+                    const isSummoned = isStudentSummonedToSession(st, session);
+                    if (!isSummoned) return;
+
+                    const rec = session.records?.[st.key];
+                    const status = rec?.status || null;
+                    const note = rec?.note || '';
+
+                    if (status) {
+                        summonedCount++;
+                        if (status === 'present') presentCount++;
+                        else if (status === 'late') lateCount++;
+                        else if (status === 'absent') {
+                            absentCount++;
+                            missedDates.push(formatDateDisplay(session.date) + (session.label ? ` (${session.label})` : ''));
+                        }
+                    }
+
+                    sessionHistory.push({
+                        sessionId: session.id,
+                        date: session.date,
+                        label: session.label,
+                        status,
+                        note
+                    });
+                });
+
+                const attendedEffective = presentCount + lateCount;
+                const attendancePct = summonedCount > 0 ? Math.round((attendedEffective / summonedCount) * 100) : null;
+
+                return {
+                    ...st,
+                    attendance: {
+                        summonedCount,
+                        presentCount,
+                        lateCount,
+                        absentCount,
+                        attendedEffective,
+                        attendancePct,
+                        missedDates,
+                        sessionHistory
+                    }
+                };
+            });
+
+            return result;
+        }
+
+        function isStudentSummonedToSession(studentObj, session) {
+            if (!session.songIds || session.songIds.length === 0) return true;
+            return studentObj.appearances.some(app => session.songIds.includes(app.songId));
+        }
+
+        function updateGlobalStatsAndDatalists() {
+            const uniqueStudents = getStudentsAggregatedData();
+            const teachersSet = new Set();
+
+            appState.songs.forEach(s => {
+                s.participants.forEach(p => {
+                    if (p.teacher) teachersSet.add(p.teacher);
+                });
+            });
+
+            document.getElementById('stat-songs').textContent = appState.songs.length;
+            document.getElementById('stat-students').textContent = uniqueStudents.length;
+            document.getElementById('stat-sessions').textContent = appState.rehearsals.length;
+
+            const studentsDatalist = document.getElementById('students-datalist');
+            studentsDatalist.innerHTML = uniqueStudents
+                .sort((a, b) => a.displayName.localeCompare(b.displayName))
+                .map(st => `<option value="${escapeHTML(st.displayName)}">`)
+                .join('');
+
+            const teachersDatalist = document.getElementById('teachers-datalist');
+            teachersDatalist.innerHTML = Array.from(teachersSet)
+                .sort((a, b) => a.localeCompare(b))
+                .map(t => `<option value="${escapeHTML(t)}">`)
+                .join('');
+        }
+
+        // --- RENDERIZADO DE INTERFAZ ---
+        function renderSongsList() {
+            const container = document.getElementById('songs-list-container');
+
+            if (appState.songs.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-vintage-sand text-vintage-muted mx-auto flex items-center justify-center mb-3">
+                            <i data-lucide="music-2" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-vintage-ink">Todavía no hay canciones cargadas</p>
+                        <p class="text-xs text-vintage-muted mt-1">Escribí el nombre del primer tema arriba para empezar a armar el recital.</p>
+                    </div>
+                `;
+                lucide.createIcons({ root: container });
+                return;
+            }
+
+            container.innerHTML = appState.songs.map((song, idx) => {
+                const isSelected = song.id === appState.selectedSongId;
+                const count = song.participants.length;
+
+                return `
+                    <div onclick="selectSong('${song.id}')"
+                        class="group p-3.5 sm:px-5 cursor-pointer transition-all flex items-center justify-between gap-3 ${
+                            isSelected
+                                ? 'bg-vintage-terracotta/10 border-l-4 border-l-vintage-terracotta'
+                                : 'hover:bg-vintage-cream/80 border-l-4 border-l-transparent'
+                        }">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${
+                                isSelected
+                                    ? 'bg-vintage-terracotta text-white shadow-sm'
+                                    : 'bg-vintage-sand text-vintage-forest'
+                            }">
+                                ${idx + 1}
+                            </span>
+                            <div class="min-w-0">
+                                <h3 class="text-sm font-bold text-vintage-ink truncate ${isSelected ? 'text-vintage-terracottaDark' : ''}">
+                                    ${escapeHTML(song.title)}
+                                </h3>
+                                <div class="flex items-center gap-2 text-xs text-vintage-muted truncate">
+                                    ${song.artist ? `<span class="truncate">${escapeHTML(song.artist)}</span>` : '<span>Sin artista especificado</span>'}
+                                    ${song.notes ? `<span class="text-vintage-amber font-medium">· ${escapeHTML(song.notes)}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span title="${count} participante(s)" class="px-2 py-0.5 rounded-full text-xs font-semibold flex items-center gap-1 ${
+                                count > 0
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : 'bg-stone-100 text-stone-500'
+                            }">
+                                <i data-lucide="users" class="w-3 h-3"></i>
+                                ${count}
+                            </span>
+
+                            <div class="flex items-center opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button onclick="moveSong(${idx}, -1, event)" ${idx === 0 ? 'disabled' : ''} title="Subir orden"
+                                    class="p-1 rounded-lg hover:bg-vintage-warm disabled:opacity-30 text-vintage-ink">
+                                    <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="moveSong(${idx}, 1, event)" ${idx === appState.songs.length - 1 ? 'disabled' : ''} title="Bajar orden"
+                                    class="p-1 rounded-lg hover:bg-vintage-warm disabled:opacity-30 text-vintage-ink">
+                                    <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="openEditSongModal('${song.id}', event)" title="Editar canción"
+                                    class="p-1 rounded-lg hover:bg-vintage-warm text-vintage-forest">
+                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="deleteSong('${song.id}', event)" title="Eliminar canción"
+                                    class="p-1 rounded-lg hover:bg-red-100 text-red-600">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons({ root: container });
+        }
+
+        function renderSongDetail() {
+            const panel = document.getElementById('song-detail-panel');
+            const songIndex = appState.songs.findIndex(s => s.id === appState.selectedSongId);
+            const song = songIndex !== -1 ? appState.songs[songIndex] : null;
+
+            if (!song) {
+                panel.innerHTML = `
+                    <div class="p-12 text-center">
+                        <div class="w-16 h-16 rounded-3xl bg-vintage-sand text-vintage-terracotta mx-auto flex items-center justify-center mb-4">
+                            <i data-lucide="guitar" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-vintage-forest">Seleccioná o creá una canción</h3>
+                        <p class="text-sm text-vintage-muted max-w-md mx-auto mt-2">
+                            A la izquierda podés ir cargando todas las canciones del recital. Al elegir una, vas a poder asignar rápidamente qué estudiantes tocan, con qué instrumento y quién es su profe.
+                        </p>
+                    </div>
+                `;
+                lucide.createIcons({ root: panel });
+                return;
+            }
+
+            const prevSong = songIndex > 0 ? appState.songs[songIndex - 1] : null;
+            const nextSong = songIndex < appState.songs.length - 1 ? appState.songs[songIndex + 1] : null;
+
+            const quickInstruments = ['Voz', 'Guitarra', 'Bajo', 'Batería', 'Teclado', 'Percusión', 'Vientos'];
+
+            panel.innerHTML = `
+                <div class="p-5 sm:p-6 bg-vintage-forest text-white">
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-vintage-amber mb-1">
+                                <span>Tema #${songIndex + 1} del Setlist</span>
+                                ${song.notes ? `<span class="bg-white/10 text-vintage-cream px-2 py-0.5 rounded-full normal-case">${escapeHTML(song.notes)}</span>` : ''}
+                            </div>
+                            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white leading-tight">
+                                ${escapeHTML(song.title)}
+                            </h2>
+                            ${song.artist ? `<p class="text-sm text-vintage-warm mt-0.5">de ${escapeHTML(song.artist)}</p>` : ''}
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="${prevSong ? `selectSong('${prevSong.id}')` : ''}" ${!prevSong ? 'disabled' : ''}
+                                class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-30 text-xs font-medium flex items-center gap-1 transition-colors">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                                Anterior
+                            </button>
+                            <button onclick="${nextSong ? `selectSong('${nextSong.id}')` : ''}" ${!nextSong ? 'disabled' : ''}
+                                class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-30 text-xs font-medium flex items-center gap-1 transition-colors">
+                                Siguiente
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-5 sm:p-6 bg-vintage-cream border-b border-vintage-warm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-vintage-forest flex items-center gap-1.5">
+                            <i data-lucide="user-plus" class="w-4 h-4 text-vintage-terracotta"></i>
+                            Agregar estudiante a este tema
+                        </h3>
+                        <span class="text-[11px] text-vintage-muted hidden sm:inline">Presioná <kbd class="px-1.5 py-0.5 bg-white border border-vintage-warm rounded text-[10px]">Enter</kbd> para agregar rápido</span>
+                    </div>
+
+                    <form onsubmit="handleAddParticipant(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-4">
+                            <label class="block text-[11px] font-semibold text-vintage-muted mb-1">Estudiante *</label>
+                            <input type="text" id="quick-student-input" list="students-datalist" placeholder="Nombre y Apellido" required autocomplete="off"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-vintage-warm focus:border-vintage-terracotta focus:ring-2 focus:ring-vintage-terracotta/20 outline-none text-sm font-medium">
+                        </div>
+
+                        <div class="sm:col-span-4">
+                            <label class="block text-[11px] font-semibold text-vintage-muted mb-1">Instrumento / Rol *</label>
+                            <input type="text" id="quick-instrument-input" list="instruments-datalist" placeholder="Ej: Voz, Guitarra..." required autocomplete="off"
+                                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-vintage-warm focus:border-vintage-terracotta focus:ring-2 focus:ring-vintage-terracotta/20 outline-none text-sm font-medium">
+                        </div>
+
+                        <div class="sm:col-span-4">
+                            <label class="block text-[11px] font-semibold text-vintage-muted mb-1">Profe con quien viene *</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="quick-teacher-input" list="teachers-datalist" placeholder="Nombre del profe" required autocomplete="off"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-vintage-warm focus:border-vintage-terracotta focus:ring-2 focus:ring-vintage-terracotta/20 outline-none text-sm font-medium">
+                                <button type="submit" title="Agregar participante"
+                                    class="px-4 py-2.5 rounded-xl bg-vintage-terracotta hover:bg-vintage-terracottaDark text-white font-semibold text-sm shrink-0 transition-colors shadow-sm flex items-center justify-center">
+                                    <i data-lucide="plus" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div class="mt-3 flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] text-vintage-muted mr-1">Rápido:</span>
+                        ${quickInstruments.map(inst => `
+                            <button type="button" onclick="setQuickInstrument('${inst}')"
+                                class="text-[11px] px-2.5 py-1 rounded-lg bg-white hover:bg-vintage-sand text-vintage-ink border border-vintage-warm/80 transition-colors">
+                                ${inst}
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-vintage-ink">
+                            Formación de esta canción (${song.participants.length})
+                        </h3>
+                    </div>
+
+                    ${song.participants.length === 0 ? `
+                        <div class="border-2 border-dashed border-vintage-warm rounded-2xl p-8 text-center">
+                            <p class="text-sm font-medium text-vintage-muted">Aún no hay estudiantes asignados a "${escapeHTML(song.title)}".</p>
+                            <p class="text-xs text-vintage-muted/80 mt-1">Usá el formulario de arriba para cargar quiénes tocan en este tema.</p>
+                        </div>
+                    ` : `
+                        <div class="overflow-x-auto rounded-xl border border-vintage-warm">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-vintage-sand/70 text-[11px] font-bold uppercase tracking-wider text-vintage-muted border-b border-vintage-warm">
+                                        <th class="py-3 px-4">Estudiante</th>
+                                        <th class="py-3 px-4">Instrumento</th>
+                                        <th class="py-3 px-4">Profe</th>
+                                        <th class="py-3 px-4 text-right">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-vintage-sand text-sm">
+                                    ${song.participants.map(p => `
+                                        <tr class="hover:bg-vintage-cream/60 transition-colors">
+                                            <td class="py-3 px-4 font-semibold text-vintage-ink">
+                                                ${escapeHTML(p.studentName)}
+                                            </td>
+                                            <td class="py-3 px-4">
+                                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium bg-vintage-amber/15 text-amber-900 border border-vintage-amber/20">
+                                                    ${escapeHTML(p.instrument)}
+                                                </span>
+                                            </td>
+                                            <td class="py-3 px-4 text-vintage-muted font-medium">
+                                                ${escapeHTML(p.teacher)}
+                                            </td>
+                                            <td class="py-3 px-4 text-right">
+                                                <div class="inline-flex items-center gap-1">
+                                                    <button onclick="openEditParticipantModal('${song.id}', '${p.id}')" title="Editar"
+                                                        class="p-1.5 rounded-lg text-vintage-forest hover:bg-vintage-sand transition-colors">
+                                                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                                                    </button>
+                                                    <button onclick="removeParticipant('${song.id}', '${p.id}')" title="Quitar de este tema"
+                                                        class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
+                                                        <i data-lucide="x" class="w-4 h-4"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `}
+                </div>
+            `;
+
+            lucide.createIcons({ root: panel });
+        }
+
+        function renderStudentsSummary() {
+            const grid = document.getElementById('students-summary-grid');
+            const searchQuery = normalizeKey(document.getElementById('student-search-input')?.value || '');
+            const sortBy = document.getElementById('student-sort-select')?.value || 'name-asc';
+
+            let students = getStudentsAggregatedData();
+
+            if (searchQuery) {
+                students = students.filter(st => {
+                    const matchName = normalizeKey(st.displayName).includes(searchQuery);
+                    const matchApp = st.appearances.some(a =>
+                        normalizeKey(a.instrument).includes(searchQuery) ||
+                        normalizeKey(a.teacher).includes(searchQuery) ||
+                        normalizeKey(a.songTitle).includes(searchQuery)
+                    );
+                    return matchName || matchApp;
+                });
+            }
+
+            students.sort((a, b) => {
+                if (sortBy === 'count-desc') {
+                    return b.appearances.length - a.appearances.length || a.displayName.localeCompare(b.displayName);
+                } else if (sortBy === 'attendance-asc') {
+                    const pctA = a.attendance.attendancePct ?? 999;
+                    const pctB = b.attendance.attendancePct ?? 999;
+                    return pctA - pctB || a.displayName.localeCompare(b.displayName);
+                } else if (sortBy === 'attendance-desc') {
+                    const pctA = a.attendance.attendancePct ?? -1;
+                    const pctB = b.attendance.attendancePct ?? -1;
+                    return pctB - pctA || a.displayName.localeCompare(b.displayName);
+                }
+                return a.displayName.localeCompare(b.displayName);
+            });
+
+            if (students.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-vintage-warm">
+                        <div class="w-14 h-14 rounded-2xl bg-vintage-sand text-vintage-muted mx-auto flex items-center justify-center mb-3">
+                            <i data-lucide="user-search" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-vintage-ink">No se encontraron estudiantes</h3>
+                        <p class="text-xs text-vintage-muted mt-1">
+                            ${searchQuery ? 'Probá con otro término de búsqueda.' : 'Agregá canciones y participantes en la pestaña "1. Carga por Canción" para ver el resumen aquí.'}
+                        </p>
+                    </div>
+                `;
+                lucide.createIcons({ root: grid });
+                return;
+            }
+
+            grid.innerHTML = students.map(st => {
+                const count = st.appearances.length;
+                const teachersList = Array.from(st.teachersSet).join(', ');
+                const att = st.attendance;
+
+                let attBadgeHtml = '';
+                if (att.summonedCount === 0) {
+                    attBadgeHtml = `<span class="text-xs text-vintage-muted italic">Sin ensayos registrados aún</span>`;
+                } else {
+                    const pct = att.attendancePct;
+                    let barColor = 'bg-emerald-500';
+                    let textColor = 'text-emerald-700';
+                    if (pct < 50) {
+                        barColor = 'bg-red-500';
+                        textColor = 'text-red-700';
+                    } else if (pct < 80) {
+                        barColor = 'bg-amber-500';
+                        textColor = 'text-amber-700';
+                    }
+
+                    attBadgeHtml = `
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-vintage-ink flex items-center gap-1">
+                                    <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-vintage-forest"></i>
+                                    Asistencia: ${att.attendedEffective}/${att.summonedCount} ensayos
+                                </span>
+                                <span class="font-bold ${textColor}">${pct}%</span>
+                            </div>
+                            <div class="w-full h-2 bg-vintage-sand rounded-full overflow-hidden">
+                                <div class="h-full ${barColor} rounded-full transition-all" style="width: ${pct}%"></div>
+                            </div>
+                            <div class="flex flex-wrap gap-2 text-[11px] text-vintage-muted pt-0.5">
+                                <span class="text-emerald-700 font-medium">✓ ${att.presentCount} pres.</span>
+                                ${att.lateCount > 0 ? `<span class="text-amber-700 font-medium">⏰ ${att.lateCount} tarde/just.</span>` : ''}
+                                ${att.absentCount > 0 ? `<span class="text-red-600 font-medium">✕ ${att.absentCount} ausente</span>` : ''}
+                            </div>
+                            ${att.missedDates.length > 0 ? `
+                                <p class="text-[11px] text-red-600/90 bg-red-50 px-2 py-1 rounded-lg border border-red-100 mt-1">
+                                    <strong>Faltó:</strong> ${escapeHTML(att.missedDates.join(', '))}
+                                </p>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="bg-white rounded-2xl border border-vintage-warm shadow-sm hover:shadow-md transition-shadow flex flex-col overflow-hidden">
+                        <div class="p-4 bg-vintage-sand/50 border-b border-vintage-warm flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-base text-vintage-forest truncate">${escapeHTML(st.displayName)}</h3>
+                                <p class="text-xs text-vintage-muted mt-0.5 flex items-center gap-1 truncate">
+                                    <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-vintage-terracotta shrink-0"></i>
+                                    <span>Profe: <strong class="font-medium text-vintage-ink">${escapeHTML(teachersList)}</strong></span>
+                                </p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-xl text-xs font-bold shrink-0 ${
+                                count >= 3
+                                    ? 'bg-vintage-terracotta text-white'
+                                    : 'bg-vintage-forest text-white'
+                            }">
+                                ${count} ${count === 1 ? 'tema' : 'temas'}
+                            </span>
+                        </div>
+
+                        <div class="px-4 py-3 bg-vintage-cream/60 border-b border-vintage-warm/70">
+                            ${attBadgeHtml}
+                        </div>
+
+                        <div class="p-4 flex-1 space-y-2">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-vintage-muted mb-1">Temas en el recital:</p>
+                            ${st.appearances.map(app => `
+                                <div onclick="goToSongFromSummary('${app.songId}')" title="Ir a editar esta canción"
+                                    class="p-2.5 rounded-xl bg-vintage-cream hover:bg-vintage-sand/70 border border-vintage-warm/60 cursor-pointer transition-colors flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-vintage-warm text-vintage-forest shrink-0">
+                                                #${app.songOrder}
+                                            </span>
+                                            <span class="text-sm font-semibold text-vintage-ink truncate">
+                                                ${escapeHTML(app.songTitle)}
+                                            </span>
+                                        </div>
+                                        <div class="text-[11px] text-vintage-muted mt-1 pl-7">
+                                            Profe: ${escapeHTML(app.teacher)}
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white text-vintage-terracottaDark border border-vintage-warm shrink-0">
+                                        ${escapeHTML(app.instrument)}
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons({ root: grid });
+        }
+
+        function goToSongFromSummary(songId) {
+            appState.selectedSongId = songId;
+            switchTab('setlist');
+        }
+
+        // =========================================================================
+        // MÓDULO: CONTROL DE ASISTENCIA A ENSAYOS
+        // =========================================================================
+
+        function toggleSessionSongsPicker() {
+            const box = document.getElementById('session-songs-picker-box');
+            box.classList.toggle('hidden');
+            renderSessionSongsCheckboxes();
+        }
+
+        function renderSessionSongsCheckboxes() {
+            const container = document.getElementById('session-songs-checkboxes');
+            if (!container) return;
+
+            if (appState.songs.length === 0) {
+                container.innerHTML = `<p class="text-xs text-vintage-muted italic">No hay canciones cargadas aún.</p>`;
+                return;
+            }
+
+            const checkedIds = new Set(
+                Array.from(document.querySelectorAll('.session-song-cb:checked')).map(cb => cb.value)
+            );
+
+            container.innerHTML = appState.songs.map((song, idx) => `
+                <label class="flex items-center gap-2 text-xs text-vintage-ink cursor-pointer hover:bg-vintage-cream p-1 rounded">
+                    <input type="checkbox" value="${song.id}" ${checkedIds.has(song.id) ? 'checked' : ''}
+                        onchange="updateSessionSongsPickerLabel()"
+                        class="session-song-cb rounded text-vintage-terracotta focus:ring-vintage-terracotta">
+                    <span class="font-bold text-vintage-muted">#${idx + 1}</span>
+                    <span class="truncate">${escapeHTML(song.title)}</span>
+                </label>
+            `).join('');
+        }
+
+        function updateSessionSongsPickerLabel() {
+            const count = document.querySelectorAll('.session-song-cb:checked').length;
+            const label = document.getElementById('session-songs-picker-label');
+            if (label) {
+                label.textContent = count === 0
+                    ? 'Temas convocados: Todos los del recital'
+                    : `Temas convocados: ${count} canción(es) seleccionada(s)`;
+            }
+        }
+
+        document.getElementById('add-session-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const dateVal = document.getElementById('new-session-date').value;
+            const labelVal = document.getElementById('new-session-label').value.trim();
+            if (!dateVal) return;
+
+            const selectedSongIds = Array.from(document.querySelectorAll('.session-song-cb:checked')).map(cb => cb.value);
+
+            const newSession = {
+                id: generateId(),
+                date: dateVal,
+                label: labelVal,
+                songIds: selectedSongIds,
+                records: {}
+            };
+
+            appState.rehearsals.unshift(newSession);
+            appState.selectedSessionId = newSession.id;
+
+            document.getElementById('new-session-label').value = '';
+            document.querySelectorAll('.session-song-cb').forEach(cb => cb.checked = false);
+            document.getElementById('session-songs-picker-box').classList.add('hidden');
+            updateSessionSongsPickerLabel();
+
+            saveState();
+            renderAttendanceView();
+            showToast(`Ensayo del ${formatDateDisplay(dateVal)} creado`);
+        });
+
+        function selectSession(sessionId) {
+            appState.selectedSessionId = sessionId;
+            saveState();
+            renderAttendanceView();
+        }
+
+        function deleteSession(sessionId, event) {
+            event.stopPropagation();
+            const session = appState.rehearsals.find(r => r.id === sessionId);
+            if (!session) return;
+
+            openConfirmModal(
+                'Eliminar jornada de ensayo',
+                `¿Querés eliminar el registro de ensayo del ${formatDateDisplay(session.date)}${session.label ? ` (${session.label})` : ''}?`,
+                () => {
+                    appState.rehearsals = appState.rehearsals.filter(r => r.id !== sessionId);
+                    if (appState.selectedSessionId === sessionId) {
+                        appState.selectedSessionId = appState.rehearsals[0]?.id || null;
+                    }
+                    saveState();
+                    renderAttendanceView();
+                    showToast('Jornada de ensayo eliminada', 'info');
+                }
+            );
+        }
+
+        function switchAttendanceSubMode(mode) {
+            appState.attendanceSubMode = mode;
+            saveState();
+            renderAttendanceDetail();
+        }
+
+        function setStudentAttendanceStatus(sessionId, studentKey, status) {
+            const session = appState.rehearsals.find(r => r.id === sessionId);
+            if (!session) return;
+            if (!session.records) session.records = {};
+
+            const current = session.records[studentKey] || { status: null, note: '' };
+            current.status = current.status === status ? null : status;
+            session.records[studentKey] = current;
+
+            saveState();
+            renderSessionsList();
+            renderAttendanceDetail();
+        }
+
+        function setStudentAttendanceNote(sessionId, studentKey, noteText) {
+            const session = appState.rehearsals.find(r => r.id === sessionId);
+            if (!session) return;
+            if (!session.records) session.records = {};
+
+            const current = session.records[studentKey] || { status: null, note: '' };
+            current.note = noteText;
+            session.records[studentKey] = current;
+
+            saveState();
+        }
+
+        function markAllPresent(sessionId) {
+            const session = appState.rehearsals.find(r => r.id === sessionId);
+            if (!session) return;
+            if (!session.records) session.records = {};
+
+            const allStudents = getStudentsAggregatedData().filter(st => isStudentSummonedToSession(st, session));
+            if (allStudents.length === 0) {
+                showToast('No hay estudiantes convocados en este ensayo', 'error');
+                return;
+            }
+
+            allStudents.forEach(st => {
+                const existing = session.records[st.key] || { status: null, note: '' };
+                existing.status = 'present';
+                session.records[st.key] = existing;
+            });
+
+            saveState();
+            renderSessionsList();
+            renderAttendanceDetail();
+            showToast(`Se marcaron ${allStudents.length} alumnos como Presentes`);
+        }
+
+        function renderAttendanceView() {
+            renderSessionsList();
+            renderAttendanceDetail();
+        }
+
+        function renderSessionsList() {
+            const container = document.getElementById('sessions-list-container');
+            if (!container) return;
+
+            if (appState.rehearsals.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-vintage-sand text-vintage-muted mx-auto flex items-center justify-center mb-3">
+                            <i data-lucide="calendar-plus" class="w-6 h-6"></i>
+                        </div>
+                        <p class="text-sm font-semibold text-vintage-ink">Sin ensayos registrados</p>
+                        <p class="text-xs text-vintage-muted mt-1">Elegí una fecha arriba y creá tu primer ensayo para empezar a pasar lista.</p>
+                    </div>
+                `;
+                lucide.createIcons({ root: container });
+                return;
+            }
+
+            const allStudents = getStudentsAggregatedData();
+
+            container.innerHTML = appState.rehearsals.map(session => {
+                const isSelected = session.id === appState.selectedSessionId;
+                const summoned = allStudents.filter(st => isStudentSummonedToSession(st, session));
+                let present = 0;
+                let late = 0;
+                let absent = 0;
+
+                summoned.forEach(st => {
+                    const stStatus = session.records?.[st.key]?.status;
+                    if (stStatus === 'present') present++;
+                    else if (stStatus === 'late') late++;
+                    else if (stStatus === 'absent') absent++;
+                });
+
+                return `
+                    <div onclick="selectSession('${session.id}')"
+                        class="group p-4 cursor-pointer transition-all flex items-center justify-between gap-3 ${
+                            isSelected
+                                ? 'bg-vintage-terracotta/10 border-l-4 border-l-vintage-terracotta'
+                                : 'hover:bg-vintage-cream/80 border-l-4 border-l-transparent'
+                        }">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-bold text-vintage-ink ${isSelected ? 'text-vintage-terracottaDark' : ''}">
+                                    ${formatDateDisplay(session.date)}
+                                </span>
+                                ${session.label ? `<span class="text-xs font-medium px-2 py-0.5 rounded-full bg-vintage-sand text-vintage-forest truncate">${escapeHTML(session.label)}</span>` : ''}
+                            </div>
+                            <div class="flex items-center gap-2.5 text-[11px] mt-1.5">
+                                <span class="text-emerald-700 font-semibold">✓ ${present}</span>
+                                <span class="text-amber-700 font-semibold">⏰ ${late}</span>
+                                <span class="text-red-600 font-semibold">✕ ${absent}</span>
+                                <span class="text-vintage-muted">· ${summoned.length} convocados</span>
+                            </div>
+                        </div>
+
+                        <button onclick="deleteSession('${session.id}', event)" title="Eliminar ensayo"
+                            class="p-1.5 rounded-lg text-red-600 hover:bg-red-100 opacity-75 sm:opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons({ root: container });
+        }
+
+        function renderAttendanceDetail() {
+            const panel = document.getElementById('attendance-detail-panel');
+            if (!panel) return;
+
+            const session = appState.rehearsals.find(r => r.id === appState.selectedSessionId);
+
+            if (!session) {
+                panel.innerHTML = `
+                    <div class="p-12 text-center">
+                        <div class="w-16 h-16 rounded-3xl bg-vintage-sand text-vintage-terracotta mx-auto flex items-center justify-center mb-4">
+                            <i data-lucide="clipboard-check" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold text-vintage-forest">Seleccioná o creá una fecha de ensayo</h3>
+                        <p class="text-sm text-vintage-muted max-w-md mx-auto mt-2">
+                            A la izquierda podés crear cada jornada de ensayo. Desde acá vas a poder marcar quién vino, quién llegó tarde y quién faltó, tanto por lista general como canción por canción.
+                        </p>
+                    </div>
+                `;
+                lucide.createIcons({ root: panel });
+                return;
+            }
+
+            const allStudents = getStudentsAggregatedData().sort((a, b) => a.displayName.localeCompare(b.displayName));
+            const summonedStudents = allStudents.filter(st => isStudentSummonedToSession(st, session));
+
+            let presentCount = 0;
+            let lateCount = 0;
+            let absentCount = 0;
+
+            summonedStudents.forEach(st => {
+                const status = session.records?.[st.key]?.status;
+                if (status === 'present') presentCount++;
+                else if (status === 'late') lateCount++;
+                else if (status === 'absent') absentCount++;
+            });
+
+            const markedTotal = presentCount + lateCount + absentCount;
+            const dayPct = markedTotal > 0 ? Math.round(((presentCount + lateCount) / markedTotal) * 100) : 0;
+
+            const searchFilter = normalizeKey(document.getElementById('att-search-input')?.value || '');
+            const teacherFilter = document.getElementById('att-teacher-filter')?.value || '';
+            const allTeachers = Array.from(new Set(allStudents.flatMap(s => Array.from(s.teachersSet)))).sort();
+
+            const filteredStudents = summonedStudents.filter(st => {
+                const matchSearch = !searchFilter ||
+                    normalizeKey(st.displayName).includes(searchFilter) ||
+                    st.appearances.some(a => normalizeKey(a.songTitle).includes(searchFilter) || normalizeKey(a.instrument).includes(searchFilter));
+                const matchTeacher = !teacherFilter || st.teachersSet.has(teacherFilter);
+                return matchSearch && matchTeacher;
+            });
+
+            const songsForSession = session.songIds && session.songIds.length > 0
+                ? appState.songs.filter(s => session.songIds.includes(s.id))
+                : appState.songs;
+
+            panel.innerHTML = `
+                <div class="p-5 sm:p-6 bg-vintage-forest text-white">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-vintage-amber mb-1">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                                <span>Planilla de Asistencia</span>
+                                ${session.songIds?.length > 0 ? `<span class="bg-white/10 text-vintage-cream px-2 py-0.5 rounded-full normal-case">${session.songIds.length} tema(s) filtrado(s)</span>` : ''}
+                            </div>
+                            <h2 class="font-serif text-2xl font-bold text-white">
+                                ${formatDateDisplay(session.date)} ${session.label ? `· ${escapeHTML(session.label)}` : ''}
+                            </h2>
+                        </div>
+
+                        <button onclick="markAllPresent('${session.id}')"
+                            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 self-start sm:self-auto transition-colors shadow-sm">
+                            <i data-lucide="check-check" class="w-4 h-4"></i>
+                            Marcar todos Presentes
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 pt-4 border-t border-white/10">
+                        <div class="bg-white/10 rounded-xl px-3 py-2">
+                            <span class="text-[11px] text-emerald-300 font-semibold block">Presentes</span>
+                            <span class="text-lg font-bold text-white">${presentCount}</span>
+                        </div>
+                        <div class="bg-white/10 rounded-xl px-3 py-2">
+                            <span class="text-[11px] text-amber-300 font-semibold block">Tarde / Justif.</span>
+                            <span class="text-lg font-bold text-white">${lateCount}</span>
+                        </div>
+                        <div class="bg-white/10 rounded-xl px-3 py-2">
+                            <span class="text-[11px] text-red-300 font-semibold block">Ausentes</span>
+                            <span class="text-lg font-bold text-white">${absentCount}</span>
+                        </div>
+                        <div class="bg-white/10 rounded-xl px-3 py-2">
+                            <span class="text-[11px] text-vintage-warm font-semibold block">Asistencia del día</span>
+                            <span class="text-lg font-bold text-white">${dayPct}% <span class="text-xs font-normal text-vintage-warm/80">(${markedTotal}/${summonedStudents.length})</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-vintage-cream border-b border-vintage-warm flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex bg-vintage-sand p-1 rounded-xl self-start">
+                        <button onclick="switchAttendanceSubMode('students')"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                                appState.attendanceSubMode === 'students'
+                                    ? 'bg-white text-vintage-forest shadow-sm'
+                                    : 'text-vintage-muted hover:text-vintage-ink'
+                            }">
+                            <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                            Vista por Estudiante (${summonedStudents.length})
+                        </button>
+                        <button onclick="switchAttendanceSubMode('songs')"
+                            class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
+                                appState.attendanceSubMode === 'songs'
+                                    ? 'bg-white text-vintage-forest shadow-sm'
+                                    : 'text-vintage-muted hover:text-vintage-ink'
+                            }">
+                            <i data-lucide="music" class="w-3.5 h-3.5"></i>
+                            Vista por Canción (${songsForSession.length})
+                        </button>
+                    </div>
+
+                    ${appState.attendanceSubMode === 'students' ? `
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <div class="relative">
+                                <i data-lucide="search" class="w-3.5 h-3.5 text-vintage-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="att-search-input" value="${escapeHTML(searchFilter)}" oninput="renderAttendanceDetail()"
+                                    placeholder="Filtrar alumno o tema..."
+                                    class="w-full sm:w-44 pl-8 pr-3 py-1.5 rounded-xl bg-white border border-vintage-warm text-xs outline-none focus:border-vintage-terracotta">
+                            </div>
+                            <select id="att-teacher-filter" onchange="renderAttendanceDetail()"
+                                class="px-3 py-1.5 rounded-xl bg-white border border-vintage-warm text-xs font-medium outline-none focus:border-vintage-terracotta">
+                                <option value="">Todos los profes</option>
+                                ${allTeachers.map(t => `<option value="${escapeHTML(t)}" ${teacherFilter === t ? 'selected' : ''}>Profe: ${escapeHTML(t)}</option>`).join('')}
+                            </select>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <div class="p-4 sm:p-5">
+                    ${summonedStudents.length === 0 ? `
+                        <div class="border-2 border-dashed border-vintage-warm rounded-2xl p-8 text-center">
+                            <p class="text-sm font-semibold text-vintage-ink">No hay estudiantes cargados en las canciones todavía</p>
+                            <p class="text-xs text-vintage-muted mt-1">Cargá los temas y estudiantes en la pestaña "1. Carga por Canción" para que aparezcan automáticamente aquí.</p>
+                        </div>
+                    ` : appState.attendanceSubMode === 'students' ? `
+                        <div class="space-y-2.5">
+                            ${filteredStudents.length === 0 ? `
+                                <p class="text-center text-sm text-vintage-muted py-6">No hay alumnos que coincidan con el filtro.</p>
+                            ` : filteredStudents.map(st => {
+                                const rec = session.records?.[st.key] || { status: null, note: '' };
+                                const songsTags = st.appearances.map(a => `#${a.songOrder} ${a.songTitle}`).join(' · ');
+
+                                return `
+                                    <div class="p-3.5 rounded-2xl border border-vintage-warm bg-white hover:bg-vintage-cream/40 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex items-center gap-2">
+                                                <h4 class="font-bold text-sm text-vintage-ink truncate">${escapeHTML(st.displayName)}</h4>
+                                                <span class="text-[11px] text-vintage-muted shrink-0">(${Array.from(st.teachersSet).join(', ')})</span>
+                                            </div>
+                                            <p class="text-xs text-vintage-muted truncate mt-0.5" title="${escapeHTML(songsTags)}">
+                                                ${escapeHTML(songsTags)}
+                                            </p>
+                                        </div>
+
+                                        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+                                            <div class="inline-flex rounded-xl bg-vintage-sand/70 p-1 border border-vintage-warm/60">
+                                                <button type="button" onclick="setStudentAttendanceStatus('${session.id}', '${st.key}', 'present')"
+                                                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 ${
+                                                        rec.status === 'present'
+                                                            ? 'bg-emerald-600 text-white shadow-sm'
+                                                            : 'text-vintage-muted hover:text-emerald-700'
+                                                    }">
+                                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                                    Presente
+                                                </button>
+                                                <button type="button" onclick="setStudentAttendanceStatus('${session.id}', '${st.key}', 'late')"
+                                                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 ${
+                                                        rec.status === 'late'
+                                                            ? 'bg-amber-500 text-white shadow-sm'
+                                                            : 'text-vintage-muted hover:text-amber-700'
+                                                    }">
+                                                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                                                    Tarde
+                                                </button>
+                                                <button type="button" onclick="setStudentAttendanceStatus('${session.id}', '${st.key}', 'absent')"
+                                                    class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 ${
+                                                        rec.status === 'absent'
+                                                            ? 'bg-red-600 text-white shadow-sm'
+                                                            : 'text-vintage-muted hover:text-red-700'
+                                                    }">
+                                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                                    Ausente
+                                                </button>
+                                            </div>
+
+                                            <input type="text" value="${escapeHTML(rec.note)}"
+                                                onchange="setStudentAttendanceNote('${session.id}', '${st.key}', this.value)"
+                                                placeholder="Observación..."
+                                                class="w-full sm:w-40 px-3 py-1.5 rounded-xl bg-vintage-cream border border-vintage-warm text-xs outline-none focus:border-vintage-terracotta">
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    ` : `
+                        <div class="space-y-4">
+                            ${songsForSession.map(song => {
+                                const realIdx = appState.songs.findIndex(s => s.id === song.id) + 1;
+                                return `
+                                    <div class="rounded-2xl border border-vintage-warm overflow-hidden">
+                                        <div class="px-4 py-3 bg-vintage-sand/60 border-b border-vintage-warm flex items-center justify-between">
+                                            <div class="flex items-center gap-2">
+                                                <span class="w-6 h-6 rounded-lg bg-vintage-forest text-white text-xs font-bold flex items-center justify-center">
+                                                    #${realIdx}
+                                                </span>
+                                                <h4 class="font-bold text-sm text-vintage-forest">${escapeHTML(song.title)}</h4>
+                                                ${song.artist ? `<span class="text-xs text-vintage-muted">· ${escapeHTML(song.artist)}</span>` : ''}
+                                            </div>
+                                            <span class="text-xs text-vintage-muted">${song.participants.length} músico(s)</span>
+                                        </div>
+
+                                        <div class="divide-y divide-vintage-sand">
+                                            ${song.participants.length === 0 ? `
+                                                <p class="p-4 text-xs text-vintage-muted italic">Sin participantes cargados en esta canción.</p>
+                                            ` : song.participants.map(p => {
+                                                const stKey = normalizeKey(p.studentName);
+                                                const rec = session.records?.[stKey] || { status: null, note: '' };
+
+                                                return `
+                                                    <div class="p-3 px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white">
+                                                        <div>
+                                                            <span class="text-sm font-semibold text-vintage-ink">${escapeHTML(p.studentName)}</span>
+                                                            <span class="ml-2 text-xs px-2 py-0.5 rounded bg-vintage-amber/15 text-amber-900 font-medium">${escapeHTML(p.instrument)}</span>
+                                                            <span class="ml-1 text-xs text-vintage-muted">· Prof. ${escapeHTML(p.teacher)}</span>
+                                                        </div>
+
+                                                        <div class="inline-flex rounded-xl bg-vintage-sand/70 p-1 border border-vintage-warm/60 self-start sm:self-auto">
+                                                            <button type="button" onclick="setStudentAttendanceStatus('${session.id}', '${stKey}', 'present')"
+                                                                class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+                                                                    rec.status === 'present' ? 'bg-emerald-600 text-white' : 'text-vintage-muted hover:text-emerald-700'
+                                                                }">
+                                                                Presente
+                                                            </button>
+                                                            <button type="button" onclick="setStudentAttendanceStatus('${session.id}', '${stKey}', 'late')"
+                                                                class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+                                                                    rec.status === 'late' ? 'bg-amber-500 text-white' : 'text-vintage-muted hover:text-amber-700'
+                                                                }">
+                                                                Tarde
+                                                            </button>
+                                                            <button type="button" onclick="setStudentAttendanceStatus('${session.id}', '${stKey}', 'absent')"
+                                                                class="px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+                                                                    rec.status === 'absent' ? 'bg-red-600 text-white' : 'text-vintage-muted hover:text-red-700'
+                                                                }">
+                                                                Ausente
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                `;
+                                            }).join('')}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+
+            lucide.createIcons({ root: panel });
+        }
+
+        function renderAll() {
+            updateGlobalStatsAndDatalists();
+            renderSongsList();
+            renderSongDetail();
+            if (appState.activeTab === 'attendance') {
+                renderAttendanceView();
+            } else if (appState.activeTab === 'students') {
+                renderStudentsSummary();
+            }
+        }
+
+        // --- EXPORTACIÓN A EXCEL (.XLSX) CON SHEETJS ---
+        function exportToExcel() {
+            if (appState.songs.length === 0) {
+                showToast('No hay canciones cargadas para exportar', 'error');
+                return;
+            }
+
+            if (typeof XLSX === 'undefined') {
+                showToast('Error: No se cargó la librería de Excel. Verificá tu conexión.', 'error');
+                return;
+            }
+
+            const sheet1Rows = [];
+            appState.songs.forEach((song, index) => {
+                const orderNum = index + 1;
+                if (song.participants.length === 0) {
+                    sheet1Rows.push({
+                        'Orden': orderNum,
+                        'Canción': song.title,
+                        'Artista / Banda': song.artist || '-',
+                        'Notas': song.notes || '',
+                        'Estudiante': '(Sin participantes asignados)',
+                        'Instrumento / Rol': '-',
+                        'Profesor/a': '-'
+                    });
+                } else {
+                    song.participants.forEach(p => {
+                        sheet1Rows.push({
+                            'Orden': orderNum,
+                            'Canción': song.title,
+                            'Artista / Banda': song.artist || '-',
+                            'Notas': song.notes || '',
+                            'Estudiante': p.studentName,
+                            'Instrumento / Rol': p.instrument,
+                            'Profesor/a': p.teacher
+                        });
+                    });
+                }
+            });
+
+            const studentsData = getStudentsAggregatedData().sort((a, b) =>
+                a.displayName.localeCompare(b.displayName)
+            );
+
+            const sheet2Rows = studentsData.map(st => {
+                const detailStr = st.appearances
+                    .map(a => `#${a.songOrder} ${a.songTitle} (${a.instrument} - Prof. ${a.teacher})`)
+                    .join(' | ');
+
+                const att = st.attendance;
+                const attSummary = att.summonedCount > 0
+                    ? `${att.attendedEffective}/${att.summonedCount} (${att.attendancePct}%)`
+                    : 'Sin ensayos';
+
+                return {
+                    'Estudiante': st.displayName,
+                    'Cantidad de Canciones': st.appearances.length,
+                    'Asistencia Ensayos': attSummary,
+                    'Inasistencias': att.absentCount,
+                    'Instrumentos': Array.from(st.instrumentsSet).join(', '),
+                    'Profesores': Array.from(st.teachersSet).join(', '),
+                    'Detalle de Canciones en el Recital': detailStr
+                };
+            });
+
+            const sortedSessions = [...appState.rehearsals].sort((a, b) => a.date.localeCompare(b.date));
+            const statusLabels = {
+                present: 'Presente',
+                late: 'Tarde / Justificado',
+                absent: 'Ausente'
+            };
+
+            const sheet3Rows = studentsData.map(st => {
+                const row = {
+                    'Estudiante': st.displayName,
+                    'Profesor/a': Array.from(st.teachersSet).join(', ')
+                };
+
+                sortedSessions.forEach(session => {
+                    const colHeader = `${formatDateDisplay(session.date)}${session.label ? ` (${session.label})` : ''}`;
+                    if (!isStudentSummonedToSession(st, session)) {
+                        row[colHeader] = 'No convocado';
+                    } else {
+                        const rec = session.records?.[st.key];
+                        if (!rec || !rec.status) {
+                            row[colHeader] = 'Sin marcar';
+                        } else {
+                            row[colHeader] = statusLabels[rec.status] + (rec.note ? ` [${rec.note}]` : '');
+                        }
+                    }
+                });
+
+                row['Total Asistidos'] = st.attendance.attendedEffective;
+                row['Total Convocados'] = st.attendance.summonedCount;
+                row['% Asistencia'] = st.attendance.attendancePct !== null ? `${st.attendance.attendancePct}%` : '-';
+
+                return row;
+            });
+
+            const wb = XLSX.utils.book_new();
+
+            const ws1 = XLSX.utils.json_to_sheet(sheet1Rows);
+            ws1['!cols'] = [
+                { wch: 8 }, { wch: 28 }, { wch: 22 }, { wch: 20 }, { wch: 25 }, { wch: 22 }, { wch: 20 }
+            ];
+            XLSX.utils.book_append_sheet(wb, ws1, 'Setlist por Cancion');
+
+            const ws2 = XLSX.utils.json_to_sheet(sheet2Rows.length > 0 ? sheet2Rows : [{ 'Info': 'Sin estudiantes cargados' }]);
+            ws2['!cols'] = [
+                { wch: 26 }, { wch: 20 }, { wch: 22 }, { wch: 15 }, { wch: 25 }, { wch: 22 }, { wch: 65 }
+            ];
+            XLSX.utils.book_append_sheet(wb, ws2, 'Resumen Estudiantes');
+
+            const ws3 = XLSX.utils.json_to_sheet(
+                sheet3Rows.length > 0 && sortedSessions.length > 0
+                    ? sheet3Rows
+                    : [{ 'Info': 'Aún no hay jornadas de ensayo o estudiantes registrados' }]
+            );
+            ws3['!cols'] = [
+                { wch: 26 },
+                { wch: 22 },
+                ...sortedSessions.map(() => ({ wch: 24 })),
+                { wch: 16 },
+                { wch: 16 },
+                { wch: 14 }
+            ];
+            XLSX.utils.book_append_sheet(wb, ws3, 'Asistencia Ensayos');
+
+            const today = getTodayISO();
+            const filename = `Recital_Vintage_Musica_${today}.xlsx`;
+            XLSX.writeFile(wb, filename);
+
+            showToast('¡Archivo Excel descargado con las 3 hojas!');
+        }
+
+        // --- RESPALDO JSON, DATOS DE EJEMPLO Y LIMPIEZA ---
+        function exportBackupJSON() {
+            const backupPayload = {
+                songs: appState.songs,
+                rehearsals: appState.rehearsals
+            };
+            const dataStr = JSON.stringify(backupPayload, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Respaldo_Recital_Vintage_${getTodayISO()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            toggleToolsMenu();
+            showToast('Respaldo JSON descargado');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (Array.isArray(parsed)) {
+                        appState.songs = parsed;
+                        appState.rehearsals = [];
+                    } else if (parsed && Array.isArray(parsed.songs)) {
+                        appState.songs = parsed.songs;
+                        appState.rehearsals = Array.isArray(parsed.rehearsals) ? parsed.rehearsals : [];
+                    } else {
+                        throw new Error('Formato inválido');
+                    }
+
+                    appState.selectedSongId = appState.songs[0]?.id || null;
+                    appState.selectedSessionId = appState.rehearsals[0]?.id || null;
+                    saveState();
+                    renderAll();
+                    showToast('Respaldo restaurado correctamente');
+                } catch (err) {
+                    showToast('El archivo seleccionado no es un respaldo válido', 'error');
+                }
+                event.target.value = '';
+                toggleToolsMenu();
+            };
+            reader.readAsText(file);
+        }
+
+        function loadSampleData() {
+            toggleToolsMenu();
+            const doLoad = () => {
+                const s1Id = generateId();
+                const s2Id = generateId();
+                const s3Id = generateId();
+
+                appState.songs = [
+                    {
+                        id: s1Id,
+                        title: 'De Música Ligera',
+                        artist: 'Soda Stereo',
+                        notes: 'Apertura - Banda completa',
+                        participants: [
+                            { id: generateId(), studentName: 'Lucas Gómez', instrument: 'Voz', teacher: 'Sofía Méndez' },
+                            { id: generateId(), studentName: 'Martina Rodríguez', instrument: 'Guitarra', teacher: 'Pablo Torres' },
+                            { id: generateId(), studentName: 'Mateo Fernández', instrument: 'Bajo', teacher: 'Diego Castro' },
+                            { id: generateId(), studentName: 'Valentina Ruiz', instrument: 'Batería', teacher: 'Nicolás Vega' }
+                        ]
+                    },
+                    {
+                        id: s2Id,
+                        title: 'Flaca',
+                        artist: 'Andrés Calamaro',
+                        notes: 'Versión acústica',
+                        participants: [
+                            { id: generateId(), studentName: 'Camila Sosa', instrument: 'Voz', teacher: 'Sofía Méndez' },
+                            { id: generateId(), studentName: 'Lucas Gómez', instrument: 'Guitarra', teacher: 'Pablo Torres' },
+                            { id: generateId(), studentName: 'Julián Pereyra', instrument: 'Teclado', teacher: 'Clara Ibáñez' }
+                        ]
+                    },
+                    {
+                        id: s3Id,
+                        title: 'Seminare',
+                        artist: 'Serú Girán',
+                        notes: 'Cierre grupal',
+                        participants: [
+                            { id: generateId(), studentName: 'Camila Sosa', instrument: 'Voz', teacher: 'Sofía Méndez' },
+                            { id: generateId(), studentName: 'Martina Rodríguez', instrument: 'Guitarra', teacher: 'Pablo Torres' },
+                            { id: generateId(), studentName: 'Julián Pereyra', instrument: 'Teclado', teacher: 'Clara Ibáñez' },
+                            { id: generateId(), studentName: 'Valentina Ruiz', instrument: 'Batería', teacher: 'Nicolás Vega' }
+                        ]
+                    }
+                ];
+
+                appState.rehearsals = [
+                    {
+                        id: generateId(),
+                        date: getTodayISO(),
+                        label: 'Ensayo General 1',
+                        songIds: [],
+                        records: {
+                            'lucas gómez': { status: 'present', note: '' },
+                            'martina rodríguez': { status: 'present', note: '' },
+                            'mateo fernández': { status: 'late', note: 'Llegó 15 min tarde por colegio' },
+                            'valentina ruiz': { status: 'present', note: '' },
+                            'camila sosa': { status: 'absent', note: 'Con gripe' },
+                            'julián pereyra': { status: 'present', note: '' }
+                        }
+                    }
+                ];
+
+                appState.selectedSongId = s1Id;
+                appState.selectedSessionId = appState.rehearsals[0].id;
+                saveState();
+                renderAll();
+                showToast('Datos de ejemplo con ensayos cargados');
+            };
+
+            if (appState.songs.length > 0 || appState.rehearsals.length > 0) {
+                openConfirmModal(
+                    'Cargar datos de ejemplo',
+                    'Esto reemplazará las canciones y ensayos actuales por una lista de ejemplo. ¿Continuar?',
+                    doLoad
+                );
+            } else {
+                doLoad();
+            }
+        }
+
+        function confirmClearAll() {
+            toggleToolsMenu();
+            openConfirmModal(
+                'Borrar todos los datos',
+                '¿Estás seguro de que querés borrar todas las canciones, estudiantes y registros de asistencia? Esta acción no se puede deshacer.',
+                () => {
+                    appState.songs = [];
+                    appState.rehearsals = [];
+                    appState.selectedSongId = null;
+                    appState.selectedSessionId = null;
+                    saveState();
+                    renderAll();
+                    showToast('Se limpiaron todos los datos', 'info');
+                }
+            );
+        }
+
+        // --- INICIALIZACIÓN ---
+        window.addEventListener('DOMContentLoaded', () => {
+            const dateInput = document.getElementById('new-session-date');
+            if (dateInput) dateInput.value = getTodayISO();
+
+            loadHeaderCollapsePreference();
+            loadState();
+            loadCloudUrlFromEnvOrStorage();
+            updateCollapsedTabBadge(appState.activeTab);
+            renderAll();
+            setCloudStatus(cloudConfig.url ? 'connected' : 'local');
+            lucide.createIcons();
+
+            if (cloudConfig.url) {
+                syncFromCloud(false);
+            }
+        });
+    </script>
+</body>
+</html>
