@@ -571,7 +571,7 @@
              VISTA 3: CONTROL DE ENTRADAS Y RENDICIÓN POR ESTUDIANTE
              ===================================================================== -->
         <section id="view-tickets" class="hidden space-y-6">
-            <!-- Cabecera del módulo de Entradas + Valor Unitario + KPIs -->
+            <!-- Cabecera del módulo de Entradas + Escala de Precios Guía + KPIs -->
             <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-vintage-warm space-y-5">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div>
@@ -580,26 +580,36 @@
                             Control de Entradas y Rendición
                         </h2>
                         <p class="text-xs sm:text-sm text-vintage-muted mt-0.5">
-                            Base de <strong>5 entradas por estudiante</strong> participante. Controlá quién retiró sus entradas, cuántas extras pidió y cuánto rindió.
+                            Base de <strong>5 entradas por estudiante</strong> participante. Cargá cuántas retiraron, cuántas rindieron y el monto exacto en pesos transferido.
                         </p>
                     </div>
 
-                    <!-- Configuración rápida del precio por entrada + Acción masiva -->
+                    <!-- Acción masiva -->
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <form onsubmit="saveTicketPrice(event)" class="flex items-center gap-1.5 bg-vintage-cream p-1.5 rounded-xl border border-vintage-warm">
-                            <label for="ticket-price-input" class="text-xs font-semibold text-vintage-forest pl-2">Valor entrada ($):</label>
-                            <input type="number" id="ticket-price-input" min="0" step="100" placeholder="Ej: 5000"
-                                class="w-24 sm:w-28 px-2.5 py-1.5 rounded-lg bg-white border border-vintage-warm text-xs sm:text-sm font-bold text-vintage-ink outline-none focus:border-vintage-terracotta">
-                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-vintage-forest hover:bg-vintage-forestLight text-white text-xs font-semibold transition-colors">
-                                Aplicar
-                            </button>
-                        </form>
-
                         <button type="button" onclick="deliverBaseTicketsToAllPending()"
                             class="px-3.5 py-2.5 rounded-xl bg-vintage-terracotta hover:bg-vintage-terracottaDark text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors">
                             <i class="fa-solid fa-box-open"></i>
                             <span>Entregar 5 base a pendientes</span>
                         </button>
+                    </div>
+                </div>
+
+                <!-- Guía visual de escala de tarifas por cantidad -->
+                <div class="p-3.5 rounded-2xl bg-vintage-cream border border-vintage-warm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-xs font-bold text-vintage-forest">
+                        <i class="fa-solid fa-tags text-vintage-terracotta"></i>
+                        <span>Escala de precios de referencia por paquete:</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-vintage-warm font-semibold text-vintage-ink">
+                            1 entrada: <strong class="text-vintage-forest">$50.000</strong>
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-white border border-vintage-warm font-semibold text-vintage-ink">
+                            2 a 4 entradas: <strong class="text-vintage-forest">$40.000 c/u</strong>
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 font-semibold text-emerald-900">
+                            5 o más entradas: <strong class="text-emerald-700">$35.000 c/u</strong>
+                        </span>
                     </div>
                 </div>
 
@@ -1603,6 +1613,23 @@
             return studentObj.appearances.some(app => session.songIds.includes(app.songId));
         }
 
+        function getSuggestedTicketPricing(soldCount) {
+            const qty = Math.max(0, parseInt(soldCount, 10) || 0);
+            if (qty <= 0) {
+                return { unitPrice: 0, total: 0 };
+            }
+            let unitPrice = 50000;
+            if (qty >= 5) {
+                unitPrice = 35000;
+            } else if (qty >= 2) {
+                unitPrice = 40000;
+            }
+            return {
+                unitPrice: unitPrice,
+                total: qty * unitPrice
+            };
+        }
+
         function getStudentTicketComputed(studentKey) {
             const raw = (appState.tickets && appState.tickets[studentKey]) ? appState.tickets[studentKey] : {};
             const pickedUp = Boolean(raw.pickedUp);
@@ -1610,14 +1637,15 @@
             const sold = pickedUp ? Math.min(delivered, Math.max(0, parseInt(raw.sold, 10) || 0)) : 0;
             const pending = Math.max(0, delivered - sold);
             const note = raw.note || '';
-            const price = Number(appState.ticketPrice) || 0;
+            const moneyRendered = Math.max(0, Math.round(Number(raw.moneyRendered) || 0));
+            const suggested = getSuggestedTicketPricing(sold);
 
             let statusCode = 'not_picked';
             let statusLabel = 'Sin retirar';
             if (!pickedUp || delivered === 0) {
                 statusCode = 'not_picked';
                 statusLabel = 'Sin retirar';
-            } else if (sold === 0) {
+            } else if (sold === 0 && moneyRendered === 0) {
                 statusCode = 'pending_settlement';
                 statusLabel = 'Pendiente de rendir';
             } else if (sold < delivered) {
@@ -1636,8 +1664,9 @@
                 note: note,
                 statusCode: statusCode,
                 statusLabel: statusLabel,
-                amountCollected: sold * price,
-                amountPending: pending * price
+                suggestedUnitPrice: suggested.unitPrice,
+                suggestedTotal: suggested.total,
+                moneyRendered: moneyRendered
             };
         }
 
@@ -2091,12 +2120,14 @@
 
                 let ticketBadgeClass = 'bg-stone-100 text-stone-600 border-stone-200';
                 let ticketBadgeText = 'Sin retirar';
+                const moneySuffix = tk.moneyRendered > 0 ? ` · ${formatCurrencyARS(tk.moneyRendered)}` : '';
+
                 if (tk.statusCode === 'settled') {
                     ticketBadgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
-                    ticketBadgeText = `${tk.sold}/${tk.delivered} Rendidas`;
+                    ticketBadgeText = `${tk.sold}/${tk.delivered} Rendidas${moneySuffix}`;
                 } else if (tk.statusCode === 'partial') {
                     ticketBadgeClass = 'bg-sky-50 text-sky-700 border-sky-200';
-                    ticketBadgeText = `${tk.sold}/${tk.delivered} Rendidas (parcial)`;
+                    ticketBadgeText = `${tk.sold}/${tk.delivered} Parcial${moneySuffix}`;
                 } else if (tk.statusCode === 'pending_settlement') {
                     ticketBadgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
                     ticketBadgeText = `${tk.delivered} Retiradas · Falta rendir`;
@@ -2684,16 +2715,6 @@
         // =========================================================================
         // MÓDULO: CONTROL DE ENTRADAS Y RENDICIÓN
         // =========================================================================
-        function saveTicketPrice(event) {
-            if (event) event.preventDefault();
-            const input = document.getElementById('ticket-price-input');
-            const val = Math.max(0, parseFloat(input ? input.value : 0) || 0);
-            appState.ticketPrice = val;
-            saveState();
-            renderTicketsView();
-            showToast(val > 0 ? `Valor de entrada fijado en ${formatCurrencyARS(val)}` : 'Valor de entrada desactivado');
-        }
-
         function setTicketsFilter(filterKey) {
             appState.ticketsFilter = filterKey;
             renderTicketsView();
@@ -2708,8 +2729,12 @@
                     pickedUp: false,
                     delivered: 0,
                     sold: 0,
+                    moneyRendered: 0,
                     note: ''
                 };
+            }
+            if (appState.tickets[studentKey].moneyRendered === undefined) {
+                appState.tickets[studentKey].moneyRendered = 0;
             }
             return appState.tickets[studentKey];
         }
@@ -2729,6 +2754,7 @@
                 rec.pickedUp = false;
                 rec.delivered = 0;
                 rec.sold = 0;
+                rec.moneyRendered = 0;
                 showToast('Marcado como pendiente de retiro', 'info');
             }
             saveState();
@@ -2753,6 +2779,7 @@
                 rec.pickedUp = false;
                 rec.delivered = 0;
                 rec.sold = 0;
+                rec.moneyRendered = 0;
             } else {
                 rec.pickedUp = true;
                 rec.delivered = nextVal;
@@ -2769,6 +2796,7 @@
                 rec.pickedUp = false;
                 rec.delivered = 0;
                 rec.sold = 0;
+                rec.moneyRendered = 0;
             } else {
                 rec.pickedUp = true;
                 rec.delivered = nextVal;
@@ -2804,9 +2832,30 @@
                 rec.delivered = 5;
             }
             rec.sold = rec.delivered;
+            if (!rec.moneyRendered || rec.moneyRendered <= 0) {
+                const suggested = getSuggestedTicketPricing(rec.sold);
+                rec.moneyRendered = suggested.total;
+            }
             saveState();
             renderTicketsView();
             showToast(`Rendición completa (${rec.sold}/${rec.delivered} entradas)`);
+        }
+
+        function setStudentMoneyRendered(studentKey, rawValue) {
+            const rec = ensureStudentTicketRecord(studentKey);
+            const cleanVal = Math.max(0, Math.round(parseFloat(rawValue) || 0));
+            rec.moneyRendered = cleanVal;
+            saveState();
+            renderTicketsView();
+        }
+
+        function applySuggestedMoneyToStudent(studentKey) {
+            const rec = ensureStudentTicketRecord(studentKey);
+            const suggested = getSuggestedTicketPricing(rec.sold);
+            rec.moneyRendered = suggested.total;
+            saveState();
+            renderTicketsView();
+            showToast(`Monto de escala aplicado: ${formatCurrencyARS(suggested.total)}`);
         }
 
         function setStudentTicketNote(studentKey, noteValue) {
@@ -2833,6 +2882,7 @@
                         rec.pickedUp = true;
                         rec.delivered = 5;
                         rec.sold = 0;
+                        rec.moneyRendered = 0;
                     });
                     saveState();
                     renderTicketsView();
@@ -2842,11 +2892,6 @@
         }
 
         function renderTicketsView() {
-            const priceInput = document.getElementById('ticket-price-input');
-            if (priceInput && document.activeElement !== priceInput) {
-                priceInput.value = appState.ticketPrice > 0 ? appState.ticketPrice : '';
-            }
-
             document.querySelectorAll('.ticket-filter-btn').forEach(btn => {
                 const isSelected = btn.getAttribute('data-filter') === appState.ticketsFilter;
                 btn.className = isSelected
@@ -2855,17 +2900,20 @@
             });
 
             const allStudents = getStudentsAggregatedData().sort((a, b) => a.displayName.localeCompare(b.displayName));
-            const price = Number(appState.ticketPrice) || 0;
 
             let totalDelivered = 0;
             let totalSold = 0;
             let totalPendingTickets = 0;
             let notPickedCount = 0;
+            let totalMoneyRendered = 0;
+            let totalSuggestedReference = 0;
 
             allStudents.forEach(st => {
                 totalDelivered += st.ticketInfo.delivered;
                 totalSold += st.ticketInfo.sold;
                 totalPendingTickets += st.ticketInfo.pending;
+                totalMoneyRendered += st.ticketInfo.moneyRendered;
+                totalSuggestedReference += st.ticketInfo.suggestedTotal;
                 if (st.ticketInfo.statusCode === 'not_picked') notPickedCount++;
             });
 
@@ -2883,7 +2931,7 @@
                         <span class="text-[11px] text-emerald-700">${totalDelivered > 0 ? Math.round((totalSold / totalDelivered) * 100) : 0}% del total entregado</span>
                     </div>
                     <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 block">Faltan Rendir</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 block">Sin Rendir</span>
                         <span class="text-xl font-bold text-amber-900 mt-0.5 block">${totalPendingTickets}</span>
                         <span class="text-[11px] text-amber-800">En poder de alumnos</span>
                     </div>
@@ -2893,9 +2941,9 @@
                         <span class="text-[11px] text-stone-500">Alumnos pendientes</span>
                     </div>
                     <div class="p-3.5 rounded-2xl bg-vintage-forest text-white col-span-2 sm:col-span-1">
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-vintage-amber block">Total Recaudado</span>
-                        <span class="text-xl font-bold text-white mt-0.5 block">${price > 0 ? formatCurrencyARS(totalSold * price) : '-'}</span>
-                        <span class="text-[11px] text-vintage-warm/80">${price > 0 ? `Falta cobrar: ${formatCurrencyARS(totalPendingTickets * price)}` : 'Cargá el valor arriba'}</span>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-vintage-amber block">Total Plata Rendida</span>
+                        <span class="text-xl font-bold text-white mt-0.5 block">${formatCurrencyARS(totalMoneyRendered)}</span>
+                        <span class="text-[11px] text-vintage-warm/80">Ref. escala: ${formatCurrencyARS(totalSuggestedReference)}</span>
                     </div>
                 `;
             }
@@ -2965,26 +3013,38 @@
 
                 return `
                     <div class="bg-white rounded-2xl border border-vintage-warm border-l-4 ${stStyle.border} shadow-sm p-4 sm:p-5 transition-all">
-                        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-                            <div class="min-w-0 flex-1 space-y-1.5">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="font-bold text-base text-vintage-forest">${escapeHTML(st.displayName)}</h3>
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${stStyle.badge}">
-                                        <i class="fa-solid ${stStyle.icon} text-[11px]"></i>
-                                        <span>${escapeHTML(tk.statusLabel)}</span>
-                                    </span>
+                        <div class="flex flex-col gap-3.5">
+                            <!-- Fila superior: Nombre, estado, profe y referencia de escala -->
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h3 class="font-bold text-base text-vintage-forest">${escapeHTML(st.displayName)}</h3>
+                                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${stStyle.badge}">
+                                            <i class="fa-solid ${stStyle.icon} text-[11px]"></i>
+                                            <span>${escapeHTML(tk.statusLabel)}</span>
+                                        </span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-vintage-muted mt-1">
+                                        <span>Profe: <strong class="text-vintage-ink font-medium">${escapeHTML(teachersStr)}</strong></span>
+                                        <span>· ${st.appearances.length} ${st.appearances.length === 1 ? 'tema' : 'temas'}</span>
+                                        ${tk.sold > 0 ? `
+                                            <span class="text-vintage-forest font-semibold">
+                                                · Ref. escala (${tk.sold} entr.): ${formatCurrencyARS(tk.suggestedTotal)} (${formatCurrencyARS(tk.suggestedUnitPrice)} c/u)
+                                            </span>
+                                        ` : ''}
+                                    </div>
                                 </div>
-                                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-vintage-muted">
-                                    <span>Profe: <strong class="text-vintage-ink font-medium">${escapeHTML(teachersStr)}</strong></span>
-                                    <span>· ${st.appearances.length} ${st.appearances.length === 1 ? 'tema' : 'temas'}</span>
-                                    ${price > 0 && tk.pickedUp ? `
-                                        <span class="text-emerald-700 font-semibold">· Rendido: ${formatCurrencyARS(tk.amountCollected)}</span>
-                                        ${tk.amountPending > 0 ? `<span class="text-amber-700 font-semibold">· Falta: ${formatCurrencyARS(tk.amountPending)}</span>` : ''}
-                                    ` : ''}
-                                </div>
+
+                                ${tk.moneyRendered > 0 ? `
+                                    <div class="self-start sm:self-center px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800 shrink-0">
+                                        Rendido: ${formatCurrencyARS(tk.moneyRendered)}
+                                    </div>
+                                ` : ''}
                             </div>
 
-                            <div class="flex flex-wrap items-center gap-3">
+                            <!-- Fila inferior: Controles de retiro, cantidades, plata rendida y nota -->
+                            <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-vintage-sand/80">
+                                <!-- Retiro -->
                                 <div class="flex items-center gap-1.5 bg-vintage-cream p-1.5 rounded-xl border border-vintage-warm">
                                     <button type="button" onclick="toggleStudentTicketsPickedUp('${st.key}')"
                                         class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
@@ -3003,6 +3063,7 @@
                                     ` : ''}
                                 </div>
 
+                                <!-- Entregadas -->
                                 <div class="flex items-center gap-1.5 bg-vintage-cream px-2.5 py-1.5 rounded-xl border border-vintage-warm">
                                     <span class="text-[11px] font-bold uppercase tracking-wider text-vintage-muted mr-1">Entregadas:</span>
                                     <button type="button" onclick="adjustStudentTicketsDelivered('${st.key}', -1)"
@@ -3018,6 +3079,7 @@
                                     </button>
                                 </div>
 
+                                <!-- Vendidas / Rendidas -->
                                 <div class="flex items-center gap-1.5 bg-vintage-cream px-2.5 py-1.5 rounded-xl border border-vintage-warm ${!tk.pickedUp ? 'opacity-50' : ''}">
                                     <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 mr-1">Rendidas:</span>
                                     <button type="button" ${!tk.pickedUp ? 'disabled' : ''} onclick="adjustStudentTicketsSold('${st.key}', -1)"
@@ -3037,9 +3099,26 @@
                                     </button>
                                 </div>
 
+                                <!-- Plata rendida editable + botón aplicar escala -->
+                                <div class="flex items-center gap-1.5 bg-emerald-50/70 px-2.5 py-1.5 rounded-xl border border-emerald-200">
+                                    <label class="text-[11px] font-bold uppercase tracking-wider text-emerald-900">Plata rendida ($):</label>
+                                    <input type="number" min="0" step="1000" value="${tk.moneyRendered > 0 ? tk.moneyRendered : ''}"
+                                        placeholder="${tk.suggestedTotal > 0 ? tk.suggestedTotal : '0'}"
+                                        onchange="setStudentMoneyRendered('${st.key}', this.value)"
+                                        class="w-28 px-2.5 py-1 rounded-lg bg-white border border-emerald-300 text-sm font-bold text-emerald-900 outline-none focus:border-vintage-terracotta">
+                                    ${tk.sold > 0 && tk.moneyRendered !== tk.suggestedTotal ? `
+                                        <button type="button" onclick="applySuggestedMoneyToStudent('${st.key}')"
+                                            title="Aplicar monto de escala (${formatCurrencyARS(tk.suggestedTotal)})"
+                                            class="px-2 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-[11px] font-semibold transition-colors shrink-0">
+                                            Aplicar ${formatCurrencyARS(tk.suggestedTotal)}
+                                        </button>
+                                    ` : ''}
+                                </div>
+
+                                <!-- Nota -->
                                 <input type="text" value="${escapeHTML(tk.note)}"
                                     onchange="setStudentTicketNote('${st.key}', this.value)"
-                                    placeholder="Nota (ej: Transfirió MP, devolvió 1...)"
+                                    placeholder="Nota (ej: 2 a $40k + 1 a $50k, MP...)"
                                     class="w-full sm:w-52 px-3 py-2 rounded-xl bg-vintage-cream border border-vintage-warm text-xs outline-none focus:border-vintage-terracotta">
                             </div>
                         </div>
@@ -3128,6 +3207,7 @@
                     'Estudiante': st.displayName,
                     'Cantidad de Canciones': st.appearances.length,
                     'Entradas': ticketExcelSummary,
+                    'Plata Rendida ($)': tk.moneyRendered,
                     'Asistencia Ensayos': attSummary,
                     'Inasistencias': att.absentCount,
                     'Instrumentos': Array.from(st.instrumentsSet).join(', '),
@@ -3174,12 +3254,16 @@
             let sumDelivered = 0;
             let sumSold = 0;
             let sumPending = 0;
+            let sumSuggested = 0;
+            let sumMoneyRendered = 0;
 
             const sheet4Rows = studentsData.map(st => {
                 const tk = st.ticketInfo;
                 sumDelivered += tk.delivered;
                 sumSold += tk.sold;
                 sumPending += tk.pending;
+                sumSuggested += tk.suggestedTotal;
+                sumMoneyRendered += tk.moneyRendered;
 
                 return {
                     'Estudiante': st.displayName,
@@ -3187,11 +3271,11 @@
                     'Estado Retiro': tk.pickedUp ? 'Retiradas' : 'Sin retirar',
                     'Entradas Entregadas': tk.delivered,
                     'Entradas Vendidas / Rendidas': tk.sold,
-                    'Entradas Pendientes': tk.pending,
-                    'Estado Rendición': tk.statusLabel,
-                    'Monto Rendido ($)': price > 0 ? tk.amountCollected : '-',
-                    'Saldo Pendiente ($)': price > 0 ? tk.amountPending : '-',
-                    'Notas / Observaciones': tk.note || ''
+                    'Sin Rendir': tk.pending,
+                    'Tarifa Ref. Unitaria ($)': tk.suggestedUnitPrice,
+                    'Monto Ref. Escala ($)': tk.suggestedTotal,
+                    'Plata Rendida Real ($)': tk.moneyRendered,
+                    'Observaciones': tk.note || ''
                 };
             });
 
@@ -3202,11 +3286,11 @@
                     'Estado Retiro': '',
                     'Entradas Entregadas': sumDelivered,
                     'Entradas Vendidas / Rendidas': sumSold,
-                    'Entradas Pendientes': sumPending,
-                    'Estado Rendición': '',
-                    'Monto Rendido ($)': price > 0 ? sumSold * price : '-',
-                    'Saldo Pendiente ($)': price > 0 ? sumPending * price : '-',
-                    'Notas / Observaciones': price > 0 ? `Valor unitario: $${price}` : ''
+                    'Sin Rendir': sumPending,
+                    'Tarifa Ref. Unitaria ($)': '',
+                    'Monto Ref. Escala ($)': sumSuggested,
+                    'Plata Rendida Real ($)': sumMoneyRendered,
+                    'Observaciones': 'Escala: 1=$50k | 2-4=$40k c/u | 5+=$35k c/u'
                 });
             }
 
@@ -3220,7 +3304,7 @@
 
             const ws2 = XLSX.utils.json_to_sheet(sheet2Rows.length > 0 ? sheet2Rows : [{ 'Info': 'Sin estudiantes cargados' }]);
             ws2['!cols'] = [
-                { wch: 26 }, { wch: 20 }, { wch: 28 }, { wch: 22 }, { wch: 15 }, { wch: 25 }, { wch: 22 }, { wch: 65 }
+                { wch: 26 }, { wch: 20 }, { wch: 28 }, { wch: 18 }, { wch: 22 }, { wch: 15 }, { wch: 25 }, { wch: 22 }, { wch: 65 }
             ];
             XLSX.utils.book_append_sheet(wb, ws2, 'Resumen Estudiantes');
 
@@ -3245,7 +3329,7 @@
                     : [{ 'Info': 'Sin estudiantes cargados para control de entradas' }]
             );
             ws4['!cols'] = [
-                { wch: 26 }, { wch: 22 }, { wch: 15 }, { wch: 20 }, { wch: 25 }, { wch: 20 }, { wch: 24 }, { wch: 18 }, { wch: 18 }, { wch: 32 }
+                { wch: 26 }, { wch: 22 }, { wch: 15 }, { wch: 20 }, { wch: 25 }, { wch: 14 }, { wch: 22 }, { wch: 22 }, { wch: 22 }, { wch: 36 }
             ];
             XLSX.utils.book_append_sheet(wb, ws4, 'Control Entradas');
 
@@ -3382,12 +3466,12 @@
                 appState.selectedSessionId = appState.rehearsals[0].id;
                 appState.ticketPrice = 5000;
                 appState.tickets = {
-                    'lucas gómez': { pickedUp: true, delivered: 5, sold: 5, note: 'Transfirió completo por MP' },
-                    'martina rodríguez': { pickedUp: true, delivered: 7, sold: 5, note: 'Pidió 2 extra, rindió 5' },
-                    'mateo fernández': { pickedUp: true, delivered: 5, sold: 0, note: 'Retiró en clase' },
-                    'valentina ruiz': { pickedUp: false, delivered: 0, sold: 0, note: '' },
-                    'camila sosa': { pickedUp: true, delivered: 5, sold: 5, note: 'Pagó en efectivo' },
-                    'julián pereyra': { pickedUp: false, delivered: 0, sold: 0, note: '' }
+                    'lucas gómez': { pickedUp: true, delivered: 5, sold: 5, moneyRendered: 175000, note: 'Transfirió pack de 5 por MP' },
+                    'martina rodríguez': { pickedUp: true, delivered: 7, sold: 5, moneyRendered: 185000, note: '2 a $40k + 3 a $35k, faltan 2' },
+                    'mateo fernández': { pickedUp: true, delivered: 5, sold: 0, moneyRendered: 0, note: 'Retiró en clase' },
+                    'valentina ruiz': { pickedUp: false, delivered: 0, sold: 0, moneyRendered: 0, note: '' },
+                    'camila sosa': { pickedUp: true, delivered: 5, sold: 5, moneyRendered: 175000, note: 'Pagó en efectivo' },
+                    'julián pereyra': { pickedUp: false, delivered: 0, sold: 0, moneyRendered: 0, note: '' }
                 };
                 saveState();
                 renderAll();
@@ -3468,7 +3552,6 @@
             setStudentAttendanceNote,
             markAllPresent,
             renderAttendanceDetail,
-            saveTicketPrice,
             setTicketsFilter,
             toggleStudentTicketsPickedUp,
             deliverBaseFiveTickets,
@@ -3477,6 +3560,8 @@
             adjustStudentTicketsSold,
             setStudentTicketsSoldDirect,
             settleAllStudentTickets,
+            setStudentMoneyRendered,
+            applySuggestedMoneyToStudent,
             setStudentTicketNote,
             deliverBaseTicketsToAllPending,
             renderTicketsView,
