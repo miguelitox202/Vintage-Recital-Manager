@@ -3,11 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vintage : Recital Manager</title>
+    <title>Recital Fin de Año - Vintage, Taller integral de Música</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
-    <link rel="icon" href="favicon.ico">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -410,7 +409,7 @@
 
                     <!-- Barra de Pestañas de Navegación + Métricas Rápidas -->
                     <div class="mt-4 pt-3.5 border-t border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                        <!-- Pestañas (3 secciones) -->
+                        <!-- Pestañas (4 secciones) -->
                         <nav class="flex flex-wrap bg-vintage-forestLight/70 p-1 rounded-xl self-start gap-1">
                             <button onclick="switchTab('setlist')" id="tab-setlist" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-vintage-terracotta text-white shadow-sm">
                                 <i data-lucide="list-music" class="w-4 h-4"></i>
@@ -420,9 +419,13 @@
                                 <i data-lucide="clipboard-check" class="w-4 h-4"></i>
                                 2. Control de Asistencia
                             </button>
+                            <button onclick="switchTab('tickets')" id="tab-tickets" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-vintage-warm hover:text-white">
+                                <i data-lucide="ticket" class="w-4 h-4"></i>
+                                3. Entradas
+                            </button>
                             <button onclick="switchTab('students')" id="tab-students" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-vintage-warm hover:text-white">
                                 <i data-lucide="users" class="w-4 h-4"></i>
-                                3. Resumen por Estudiante
+                                4. Resumen por Estudiante
                             </button>
                         </nav>
 
@@ -435,6 +438,10 @@
                             <div class="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-lg">
                                 <i data-lucide="user-check" class="w-4 h-4 text-emerald-400"></i>
                                 <span><strong id="stat-students" class="text-white font-bold">0</strong> alumnos</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-lg">
+                                <i data-lucide="ticket" class="w-4 h-4 text-vintage-amber"></i>
+                                <span><strong id="stat-tickets-sold" class="text-white font-bold">0</strong>/<strong id="stat-tickets-delivered" class="text-vintage-warm font-semibold">0</strong> entr.</span>
                             </div>
                             <div class="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-lg">
                                 <i data-lucide="calendar-check" class="w-4 h-4 text-sky-300"></i>
@@ -563,7 +570,87 @@
         </section>
 
         <!-- =====================================================================
-             VISTA 3: RESUMEN POR ESTUDIANTE
+             VISTA 3: CONTROL DE ENTRADAS Y RENDICIÓN POR ESTUDIANTE
+             ===================================================================== -->
+        <section id="view-tickets" class="hidden space-y-6">
+            <!-- Cabecera del módulo de Entradas + Valor Unitario + KPIs -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-vintage-warm space-y-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="font-serif text-xl font-bold text-vintage-forest flex items-center gap-2">
+                            <i data-lucide="ticket" class="w-5 h-5 text-vintage-terracotta"></i>
+                            Control de Entradas y Rendición
+                        </h2>
+                        <p class="text-xs sm:text-sm text-vintage-muted mt-0.5">
+                            Base de <strong>5 entradas por estudiante</strong> participante. Controlá quién retiró sus entradas, cuántas extras pidió y cuánto rindió.
+                        </p>
+                    </div>
+
+                    <!-- Configuración rápida del precio por entrada + Acción masiva -->
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <form onsubmit="saveTicketPrice(event)" class="flex items-center gap-1.5 bg-vintage-cream p-1.5 rounded-xl border border-vintage-warm">
+                            <label for="ticket-price-input" class="text-xs font-semibold text-vintage-forest pl-2">Valor entrada ($):</label>
+                            <input type="number" id="ticket-price-input" min="0" step="100" placeholder="Ej: 5000"
+                                class="w-24 sm:w-28 px-2.5 py-1.5 rounded-lg bg-white border border-vintage-warm text-xs sm:text-sm font-bold text-vintage-ink outline-none focus:border-vintage-terracotta">
+                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-vintage-forest hover:bg-vintage-forestLight text-white text-xs font-semibold transition-colors">
+                                Aplicar
+                            </button>
+                        </form>
+
+                        <button type="button" onclick="deliverBaseTicketsToAllPending()"
+                            class="px-3.5 py-2.5 rounded-xl bg-vintage-terracotta hover:bg-vintage-terracottaDark text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors">
+                            <i data-lucide="package-check" class="w-4 h-4"></i>
+                            <span>Entregar 5 base a pendientes</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tarjetas KPI de Resumen de Entradas -->
+                <div id="tickets-kpi-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                    <!-- Se renderiza dinámicamente con JS -->
+                </div>
+
+                <!-- Barra de Búsqueda y Filtros por Estado -->
+                <div class="pt-4 border-t border-vintage-sand flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-1.5" id="tickets-filter-pills">
+                        <button type="button" onclick="setTicketsFilter('all')" data-filter="all"
+                            class="ticket-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-vintage-forest text-white transition-colors">
+                            Todos
+                        </button>
+                        <button type="button" onclick="setTicketsFilter('not_picked')" data-filter="not_picked"
+                            class="ticket-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-vintage-sand text-vintage-ink hover:bg-vintage-warm transition-colors">
+                            Sin retirar
+                        </button>
+                        <button type="button" onclick="setTicketsFilter('pending_settlement')" data-filter="pending_settlement"
+                            class="ticket-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-vintage-sand text-vintage-ink hover:bg-vintage-warm transition-colors">
+                            Pendiente de rendir
+                        </button>
+                        <button type="button" onclick="setTicketsFilter('partial')" data-filter="partial"
+                            class="ticket-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-vintage-sand text-vintage-ink hover:bg-vintage-warm transition-colors">
+                            Rendición parcial
+                        </button>
+                        <button type="button" onclick="setTicketsFilter('settled')" data-filter="settled"
+                            class="ticket-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-vintage-sand text-vintage-ink hover:bg-vintage-warm transition-colors">
+                            Rendido completo
+                        </button>
+                    </div>
+
+                    <div class="relative w-full md:w-64">
+                        <i data-lucide="search" class="w-4 h-4 text-vintage-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="tickets-search-input" oninput="renderTicketsView()" placeholder="Buscar alumno o profe..."
+                            class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-vintage-cream border border-vintage-warm focus:border-vintage-terracotta outline-none text-xs sm:text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Listado de Estudiantes para Control de Entradas -->
+            <div id="tickets-students-list" class="space-y-3">
+                <!-- Se renderiza dinámicamente con JS -->
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             VISTA 4: RESUMEN POR ESTUDIANTE
              ===================================================================== -->
         <section id="view-students" class="hidden space-y-6">
             <!-- Cabecera y Filtros de Estudiantes -->
@@ -574,7 +661,7 @@
                         Resumen Consolidado por Estudiante
                     </h2>
                     <p class="text-xs sm:text-sm text-vintage-muted mt-0.5">
-                        Listado automático de alumnos únicos, temas en los que participa y su historial de asistencia a ensayos.
+                        Listado automático de alumnos únicos, temas en los que participa, asistencia a ensayos y estado de entradas.
                     </p>
                 </div>
 
@@ -590,6 +677,7 @@
                         class="px-3.5 py-2.5 rounded-xl bg-vintage-cream border border-vintage-warm focus:border-vintage-terracotta outline-none text-sm font-medium text-vintage-ink">
                         <option value="name-asc">Ordenar: A - Z</option>
                         <option value="count-desc">Más canciones primero</option>
+                        <option value="tickets-pending">Entradas pendientes primero</option>
                         <option value="attendance-asc">Menor asistencia primero</option>
                         <option value="attendance-desc">Mayor asistencia primero</option>
                     </select>
@@ -661,38 +749,28 @@ function doPost(e) {
     }
 
     const data = sheet.getDataRange().getValues();
-    let rowIndex = -1;
+    let payload = { songs: [], rehearsals: [], tickets: {}, ticketPrice: 0, updatedAt: null };
     for (let i = 1; i < data.length; i++) {
-      if (data[i][0] === 'state') {
-        rowIndex = i + 1;
+      if (data[i][0] === 'state' && data[i][1]) {
+        payload = JSON.parse(data[i][1]);
+        payload.updatedAt = data[i][2] || payload.updatedAt || null;
         break;
       }
     }
-
-    const serialized = JSON.stringify(stateObj);
-    if (rowIndex > 0) {
-      sheet.getRange(rowIndex, 2).setValue(serialized);
-      sheet.getRange(rowIndex, 3).setValue(nowIso);
-    } else {
-      sheet.appendRow(['state', serialized, nowIso]);
-    }
-
     return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, updatedAt: nowIso }))
+      .createTextOutput(JSON.stringify({ ok: true, data: payload }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}`;
-
+// ... existing code ... -->
         let appState = {
             songs: [],
             rehearsals: [], // { id, date, label, songIds: [], records: { [studentKey]: { status: 'present'|'absent'|'late', note: '' } } }
+            tickets: {}, // { [studentKey]: { pickedUp: boolean, delivered: number, sold: number, note: string } }
+            ticketPrice: 0,
             selectedSongId: null,
             selectedSessionId: null,
             attendanceSubMode: 'students', // 'students' | 'songs'
+            ticketsFilter: 'all', // 'all' | 'not_picked' | 'pending_settlement' | 'partial' | 'settled'
             activeTab: 'setlist',
             updatedAt: null
         };
@@ -712,7 +790,8 @@ function doPost(e) {
         const TAB_BADGE_NAMES = {
             setlist: '1. Canciones',
             attendance: '2. Asistencia',
-            students: '3. Resumen'
+            tickets: '3. Entradas',
+            students: '4. Resumen'
         };
 
         function updateCollapsedTabBadge(tabKey) {
@@ -992,6 +1071,14 @@ function doPost(e) {
                 if (Array.isArray(payload.rehearsals)) {
                     appState.rehearsals = payload.rehearsals;
                 }
+                if (payload.tickets && typeof payload.tickets === 'object' && !Array.isArray(payload.tickets)) {
+                    appState.tickets = payload.tickets;
+                } else if (!appState.tickets) {
+                    appState.tickets = {};
+                }
+                if (typeof payload.ticketPrice === 'number' && !isNaN(payload.ticketPrice)) {
+                    appState.ticketPrice = payload.ticketPrice;
+                }
                 if (payload.updatedAt) {
                     appState.updatedAt = payload.updatedAt;
                 }
@@ -1037,7 +1124,9 @@ function doPost(e) {
 
                 const remoteData = json.data || {};
                 const hasRemoteContent = Array.isArray(remoteData.songs) &&
-                    (remoteData.songs.length > 0 || (Array.isArray(remoteData.rehearsals) && remoteData.rehearsals.length > 0));
+                    (remoteData.songs.length > 0 ||
+                    (Array.isArray(remoteData.rehearsals) && remoteData.rehearsals.length > 0) ||
+                    (remoteData.tickets && Object.keys(remoteData.tickets).length > 0));
 
                 if (hasRemoteContent) {
                     applyCloudPayload(remoteData);
@@ -1082,6 +1171,8 @@ function doPost(e) {
                         data: {
                             songs: appState.songs,
                             rehearsals: appState.rehearsals,
+                            tickets: appState.tickets || {},
+                            ticketPrice: Number(appState.ticketPrice) || 0,
                             updatedAt: appState.updatedAt
                         }
                     }),
@@ -1139,6 +1230,8 @@ function doPost(e) {
                     if (parsed && Array.isArray(parsed.songs)) {
                         appState.songs = parsed.songs;
                         appState.rehearsals = Array.isArray(parsed.rehearsals) ? parsed.rehearsals : [];
+                        appState.tickets = (parsed.tickets && typeof parsed.tickets === 'object' && !Array.isArray(parsed.tickets)) ? parsed.tickets : {};
+                        appState.ticketPrice = Number(parsed.ticketPrice) || 0;
                         appState.selectedSongId = parsed.selectedSongId || (appState.songs[0]?.id || null);
                         appState.selectedSessionId = parsed.selectedSessionId || (appState.rehearsals[0]?.id || null);
                         appState.attendanceSubMode = parsed.attendanceSubMode || 'students';
@@ -1227,11 +1320,13 @@ function doPost(e) {
             const views = {
                 setlist: document.getElementById('view-setlist'),
                 attendance: document.getElementById('view-attendance'),
+                tickets: document.getElementById('view-tickets'),
                 students: document.getElementById('view-students')
             };
             const tabs = {
                 setlist: document.getElementById('tab-setlist'),
                 attendance: document.getElementById('tab-attendance'),
+                tickets: document.getElementById('tab-tickets'),
                 students: document.getElementById('tab-students')
             };
 
@@ -1239,6 +1334,7 @@ function doPost(e) {
             const inactiveClass = 'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-vintage-warm hover:text-white';
 
             Object.keys(views).forEach(key => {
+                if (!views[key] || !tabs[key]) return;
                 if (key === tab) {
                     views[key].classList.remove('hidden');
                     tabs[key].className = activeClass;
@@ -1253,6 +1349,8 @@ function doPost(e) {
             } else if (tab === 'attendance') {
                 renderSessionSongsCheckboxes();
                 renderAttendanceView();
+            } else if (tab === 'tickets') {
+                renderTicketsView();
             } else if (tab === 'students') {
                 renderStudentsSummary();
             }
@@ -1562,9 +1660,11 @@ function doPost(e) {
 
                 const attendedEffective = presentCount + lateCount;
                 const attendancePct = summonedCount > 0 ? Math.round((attendedEffective / summonedCount) * 100) : null;
+                const ticketInfo = getStudentTicketComputed(st.key);
 
                 return {
                     ...st,
+                    ticketInfo,
                     attendance: {
                         summonedCount,
                         presentCount,
@@ -1581,6 +1681,49 @@ function doPost(e) {
             return result;
         }
 
+        function getStudentTicketComputed(studentKey) {
+            const raw = appState.tickets?.[studentKey] || {};
+            const pickedUp = Boolean(raw.pickedUp);
+            const delivered = pickedUp ? Math.max(0, parseInt(raw.delivered, 10) || 0) : 0;
+            const sold = pickedUp ? Math.min(delivered, Math.max(0, parseInt(raw.sold, 10) || 0)) : 0;
+            const pending = Math.max(0, delivered - sold);
+            const note = raw.note || '';
+            const price = Number(appState.ticketPrice) || 0;
+
+            let statusCode = 'not_picked'; // 'not_picked' | 'pending_settlement' | 'partial' | 'settled'
+            let statusLabel = 'Sin retirar';
+            if (!pickedUp || delivered === 0) {
+                statusCode = 'not_picked';
+                statusLabel = 'Sin retirar';
+            } else if (sold === 0) {
+                statusCode = 'pending_settlement';
+                statusLabel = 'Pendiente de rendir';
+            } else if (sold < delivered) {
+                statusCode = 'partial';
+                statusLabel = `Rendición parcial (${sold}/${delivered})`;
+            } else {
+                statusCode = 'settled';
+                statusLabel = 'Rendido completo';
+            }
+
+            return {
+                pickedUp,
+                delivered,
+                sold,
+                pending,
+                note,
+                statusCode,
+                statusLabel,
+                amountCollected: sold * price,
+                amountPending: pending * price
+            };
+        }
+
+        function formatCurrencyARS(amount) {
+            const num = Number(amount) || 0;
+            return '$' + num.toLocaleString('es-AR');
+        }
+
         function isStudentSummonedToSession(studentObj, session) {
             if (!session.songIds || session.songIds.length === 0) return true;
             return studentObj.appearances.some(app => session.songIds.includes(app.songId));
@@ -1589,6 +1732,14 @@ function doPost(e) {
         function updateGlobalStatsAndDatalists() {
             const uniqueStudents = getStudentsAggregatedData();
             const teachersSet = new Set();
+
+            let totalTicketsDelivered = 0;
+            let totalTicketsSold = 0;
+
+            uniqueStudents.forEach(st => {
+                totalTicketsDelivered += st.ticketInfo.delivered;
+                totalTicketsSold += st.ticketInfo.sold;
+            });
 
             appState.songs.forEach(s => {
                 s.participants.forEach(p => {
@@ -1599,6 +1750,11 @@ function doPost(e) {
             document.getElementById('stat-songs').textContent = appState.songs.length;
             document.getElementById('stat-students').textContent = uniqueStudents.length;
             document.getElementById('stat-sessions').textContent = appState.rehearsals.length;
+
+            const statDeliveredEl = document.getElementById('stat-tickets-delivered');
+            const statSoldEl = document.getElementById('stat-tickets-sold');
+            if (statDeliveredEl) statDeliveredEl.textContent = totalTicketsDelivered;
+            if (statSoldEl) statSoldEl.textContent = totalTicketsSold;
 
             const studentsDatalist = document.getElementById('students-datalist');
             studentsDatalist.innerHTML = uniqueStudents
@@ -1881,6 +2037,11 @@ function doPost(e) {
             students.sort((a, b) => {
                 if (sortBy === 'count-desc') {
                     return b.appearances.length - a.appearances.length || a.displayName.localeCompare(b.displayName);
+                } else if (sortBy === 'tickets-pending') {
+                    const orderMap = { pending_settlement: 0, partial: 1, not_picked: 2, settled: 3 };
+                    const rankA = orderMap[a.ticketInfo.statusCode] ?? 4;
+                    const rankB = orderMap[b.ticketInfo.statusCode] ?? 4;
+                    return rankA - rankB || a.displayName.localeCompare(b.displayName);
                 } else if (sortBy === 'attendance-asc') {
                     const pctA = a.attendance.attendancePct ?? 999;
                     const pctB = b.attendance.attendancePct ?? 999;
@@ -1913,69 +2074,38 @@ function doPost(e) {
                 const count = st.appearances.length;
                 const teachersList = Array.from(st.teachersSet).join(', ');
                 const att = st.attendance;
+                const tk = st.ticketInfo;
+
+                let ticketBadgeClass = 'bg-stone-100 text-stone-600 border-stone-200';
+                let ticketBadgeText = 'Sin retirar';
+                if (tk.statusCode === 'settled') {
+                    ticketBadgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    ticketBadgeText = `${tk.sold}/${tk.delivered} Rendidas`;
+                } else if (tk.statusCode === 'partial') {
+                    ticketBadgeClass = 'bg-sky-50 text-sky-700 border-sky-200';
+                    ticketBadgeText = `${tk.sold}/${tk.delivered} Rendidas (parcial)`;
+                } else if (tk.statusCode === 'pending_settlement') {
+                    ticketBadgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
+                    ticketBadgeText = `${tk.delivered} Retiradas · Falta rendir`;
+                }
 
                 let attBadgeHtml = '';
                 if (att.summonedCount === 0) {
                     attBadgeHtml = `<span class="text-xs text-vintage-muted italic">Sin ensayos registrados aún</span>`;
                 } else {
-                    const pct = att.attendancePct;
-                    let barColor = 'bg-emerald-500';
-                    let textColor = 'text-emerald-700';
-                    if (pct < 50) {
-                        barColor = 'bg-red-500';
-                        textColor = 'text-red-700';
-                    } else if (pct < 80) {
-                        barColor = 'bg-amber-500';
-                        textColor = 'text-amber-700';
-                    }
-
-                    attBadgeHtml = `
-                        <div class="space-y-1.5">
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="font-semibold text-vintage-ink flex items-center gap-1">
-                                    <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-vintage-forest"></i>
-                                    Asistencia: ${att.attendedEffective}/${att.summonedCount} ensayos
-                                </span>
-                                <span class="font-bold ${textColor}">${pct}%</span>
-                            </div>
-                            <div class="w-full h-2 bg-vintage-sand rounded-full overflow-hidden">
-                                <div class="h-full ${barColor} rounded-full transition-all" style="width: ${pct}%"></div>
-                            </div>
-                            <div class="flex flex-wrap gap-2 text-[11px] text-vintage-muted pt-0.5">
-                                <span class="text-emerald-700 font-medium">✓ ${att.presentCount} pres.</span>
-                                ${att.lateCount > 0 ? `<span class="text-amber-700 font-medium">⏰ ${att.lateCount} tarde/just.</span>` : ''}
-                                ${att.absentCount > 0 ? `<span class="text-red-600 font-medium">✕ ${att.absentCount} ausente</span>` : ''}
-                            </div>
-                            ${att.missedDates.length > 0 ? `
-                                <p class="text-[11px] text-red-600/90 bg-red-50 px-2 py-1 rounded-lg border border-red-100 mt-1">
-                                    <strong>Faltó:</strong> ${escapeHTML(att.missedDates.join(', '))}
-                                </p>
-                            ` : ''}
-                        </div>
-                    `;
-                }
-
-                return `
-                    <div class="bg-white rounded-2xl border border-vintage-warm shadow-sm hover:shadow-md transition-shadow flex flex-col overflow-hidden">
-                        <div class="p-4 bg-vintage-sand/50 border-b border-vintage-warm flex items-start justify-between gap-3">
-                            <div class="min-w-0">
-                                <h3 class="font-bold text-base text-vintage-forest truncate">${escapeHTML(st.displayName)}</h3>
-                                <p class="text-xs text-vintage-muted mt-0.5 flex items-center gap-1 truncate">
-                                    <i data-lucide="graduation-cap" class="w-3.5 h-3.5 text-vintage-terracotta shrink-0"></i>
-                                    <span>Profe: <strong class="font-medium text-vintage-ink">${escapeHTML(teachersList)}</strong></span>
-                                </p>
-                            </div>
-                            <span class="px-2.5 py-1 rounded-xl text-xs font-bold shrink-0 ${
-                                count >= 3
-                                    ? 'bg-vintage-terracotta text-white'
-                                    : 'bg-vintage-forest text-white'
-                            }">
-                                ${count} ${count === 1 ? 'tema' : 'temas'}
-                            </span>
-                        </div>
-
-                        <div class="px-4 py-3 bg-vintage-cream/60 border-b border-vintage-warm/70">
+// ... existing code ... -->
+                        <div class="px-4 py-3 bg-vintage-cream/60 border-b border-vintage-warm/70 space-y-2.5">
                             ${attBadgeHtml}
+                            <div class="pt-2 border-t border-vintage-warm/60 flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-semibold text-vintage-muted flex items-center gap-1">
+                                    <i data-lucide="ticket" class="w-3.5 h-3.5 text-vintage-terracotta"></i>
+                                    Entradas:
+                                </span>
+                                <button type="button" onclick="switchTab('tickets')" title="Ir a Control de Entradas"
+                                    class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${ticketBadgeClass} hover:opacity-85 transition-opacity">
+                                    <span>🎟️ ${escapeHTML(ticketBadgeText)}</span>
+                                </button>
+                            </div>
                         </div>
 
                         <div class="p-4 flex-1 space-y-2">
@@ -2508,12 +2638,391 @@ function doPost(e) {
             lucide.createIcons({ root: panel });
         }
 
+        // =========================================================================
+        // MÓDULO: CONTROL DE ENTRADAS Y RENDICIÓN
+        // =========================================================================
+
+        function saveTicketPrice(event) {
+            if (event) event.preventDefault();
+            const input = document.getElementById('ticket-price-input');
+            const val = Math.max(0, parseFloat(input?.value) || 0);
+            appState.ticketPrice = val;
+            saveState();
+            renderTicketsView();
+            showToast(val > 0 ? `Valor de entrada fijado en ${formatCurrencyARS(val)}` : 'Valor de entrada desactivado');
+        }
+
+        function setTicketsFilter(filterKey) {
+            appState.ticketsFilter = filterKey;
+            renderTicketsView();
+        }
+
+        function ensureStudentTicketRecord(studentKey) {
+            if (!appState.tickets || typeof appState.tickets !== 'object') {
+                appState.tickets = {};
+            }
+            if (!appState.tickets[studentKey]) {
+                appState.tickets[studentKey] = {
+                    pickedUp: false,
+                    delivered: 0,
+                    sold: 0,
+                    note: ''
+                };
+            }
+            return appState.tickets[studentKey];
+        }
+
+        function toggleStudentTicketsPickedUp(studentKey) {
+            const rec = ensureStudentTicketRecord(studentKey);
+            if (!rec.pickedUp) {
+                rec.pickedUp = true;
+                if (!rec.delivered || rec.delivered <= 0) {
+                    rec.delivered = 5;
+                }
+                if (rec.sold > rec.delivered) {
+                    rec.sold = rec.delivered;
+                }
+                showToast('Retiro registrado (5 entradas base asignadas)');
+            } else {
+                rec.pickedUp = false;
+                rec.delivered = 0;
+                rec.sold = 0;
+                showToast('Marcado como pendiente de retiro', 'info');
+            }
+            saveState();
+            renderTicketsView();
+        }
+
+        function deliverBaseFiveTickets(studentKey) {
+            const rec = ensureStudentTicketRecord(studentKey);
+            rec.pickedUp = true;
+            rec.delivered = 5;
+            if (rec.sold > 5) rec.sold = 5;
+            saveState();
+            renderTicketsView();
+            showToast('5 entradas base entregadas');
+        }
+
+        function adjustStudentTicketsDelivered(studentKey, delta) {
+            const rec = ensureStudentTicketRecord(studentKey);
+            const current = rec.pickedUp ? (parseInt(rec.delivered, 10) || 0) : 0;
+            const nextVal = Math.max(0, current + delta);
+            if (nextVal === 0) {
+                rec.pickedUp = false;
+                rec.delivered = 0;
+                rec.sold = 0;
+            } else {
+                rec.pickedUp = true;
+                rec.delivered = nextVal;
+                if (rec.sold > nextVal) rec.sold = nextVal;
+            }
+            saveState();
+            renderTicketsView();
+        }
+
+        function setStudentTicketsDeliveredDirect(studentKey, rawValue) {
+            const rec = ensureStudentTicketRecord(studentKey);
+            const nextVal = Math.max(0, parseInt(rawValue, 10) || 0);
+            if (nextVal === 0) {
+                rec.pickedUp = false;
+                rec.delivered = 0;
+                rec.sold = 0;
+            } else {
+                rec.pickedUp = true;
+                rec.delivered = nextVal;
+                if (rec.sold > nextVal) rec.sold = nextVal;
+            }
+            saveState();
+            renderTicketsView();
+        }
+
+        function adjustStudentTicketsSold(studentKey, delta) {
+            const rec = ensureStudentTicketRecord(studentKey);
+            if (!rec.pickedUp || rec.delivered <= 0) return;
+            const currentSold = parseInt(rec.sold, 10) || 0;
+            const nextSold = Math.min(rec.delivered, Math.max(0, currentSold + delta));
+            rec.sold = nextSold;
+            saveState();
+            renderTicketsView();
+        }
+
+        function setStudentTicketsSoldDirect(studentKey, rawValue) {
+            const rec = ensureStudentTicketRecord(studentKey);
+            if (!rec.pickedUp || rec.delivered <= 0) return;
+            const nextSold = Math.min(rec.delivered, Math.max(0, parseInt(rawValue, 10) || 0));
+            rec.sold = nextSold;
+            saveState();
+            renderTicketsView();
+        }
+
+        function settleAllStudentTickets(studentKey) {
+            const rec = ensureStudentTicketRecord(studentKey);
+            if (!rec.pickedUp || rec.delivered <= 0) {
+                rec.pickedUp = true;
+                rec.delivered = 5;
+            }
+            rec.sold = rec.delivered;
+            saveState();
+            renderTicketsView();
+            showToast(`Rendición completa (${rec.sold}/${rec.delivered} entradas)`);
+        }
+
+        function setStudentTicketNote(studentKey, noteValue) {
+            const rec = ensureStudentTicketRecord(studentKey);
+            rec.note = noteValue;
+            saveState();
+        }
+
+        function deliverBaseTicketsToAllPending() {
+            const allStudents = getStudentsAggregatedData();
+            const pendingStudents = allStudents.filter(st => !st.ticketInfo.pickedUp || st.ticketInfo.delivered === 0);
+
+            if (pendingStudents.length === 0) {
+                showToast('Todos los alumnos ya tienen entradas retiradas', 'info');
+                return;
+            }
+
+            openConfirmModal(
+                'Entregar 5 entradas base a todos los pendientes',
+                `Se van a marcar como retiradas 5 entradas base para ${pendingStudents.length} estudiante(s) que aún figuran "Sin retirar". ¿Continuar?`,
+                () => {
+                    pendingStudents.forEach(st => {
+                        const rec = ensureStudentTicketRecord(st.key);
+                        rec.pickedUp = true;
+                        rec.delivered = 5;
+                        rec.sold = 0;
+                    });
+                    saveState();
+                    renderTicketsView();
+                    showToast(`5 entradas base asignadas a ${pendingStudents.length} alumno(s)`);
+                }
+            );
+        }
+
+        function renderTicketsView() {
+            const priceInput = document.getElementById('ticket-price-input');
+            if (priceInput && document.activeElement !== priceInput) {
+                priceInput.value = appState.ticketPrice > 0 ? appState.ticketPrice : '';
+            }
+
+            // Actualizar estilos de botones filtro
+            document.querySelectorAll('.ticket-filter-btn').forEach(btn => {
+                const isSelected = btn.getAttribute('data-filter') === appState.ticketsFilter;
+                btn.className = isSelected
+                    ? 'ticket-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-vintage-forest text-white transition-colors shadow-sm'
+                    : 'ticket-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-vintage-sand text-vintage-ink hover:bg-vintage-warm transition-colors';
+            });
+
+            const allStudents = getStudentsAggregatedData().sort((a, b) => a.displayName.localeCompare(b.displayName));
+            const price = Number(appState.ticketPrice) || 0;
+
+            let totalDelivered = 0;
+            let totalSold = 0;
+            let totalPendingTickets = 0;
+            let notPickedCount = 0;
+
+            allStudents.forEach(st => {
+                totalDelivered += st.ticketInfo.delivered;
+                totalSold += st.ticketInfo.sold;
+                totalPendingTickets += st.ticketInfo.pending;
+                if (st.ticketInfo.statusCode === 'not_picked') notPickedCount++;
+            });
+
+            const kpiGrid = document.getElementById('tickets-kpi-grid');
+            if (kpiGrid) {
+                kpiGrid.innerHTML = `
+                    <div class="p-3.5 rounded-2xl bg-vintage-cream border border-vintage-warm">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-vintage-muted block">Entregadas</span>
+                        <span class="text-xl font-bold text-vintage-forest mt-0.5 block">${totalDelivered}</span>
+                        <span class="text-[11px] text-vintage-muted">${allStudents.length - notPickedCount} de ${allStudents.length} alumnos</span>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 block">Vendidas / Rendidas</span>
+                        <span class="text-xl font-bold text-emerald-800 mt-0.5 block">${totalSold}</span>
+                        <span class="text-[11px] text-emerald-700">${totalDelivered > 0 ? Math.round((totalSold / totalDelivered) * 100) : 0}% del total entregado</span>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 block">Faltan Rendir</span>
+                        <span class="text-xl font-bold text-amber-900 mt-0.5 block">${totalPendingTickets}</span>
+                        <span class="text-[11px] text-amber-800">En poder de alumnos</span>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-stone-600 block">Sin Retirar</span>
+                        <span class="text-xl font-bold text-stone-800 mt-0.5 block">${notPickedCount}</span>
+                        <span class="text-[11px] text-stone-500">Alumnos pendientes</span>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-vintage-forest text-white col-span-2 sm:col-span-1">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-vintage-amber block">Total Recaudado</span>
+                        <span class="text-xl font-bold text-white mt-0.5 block">${price > 0 ? formatCurrencyARS(totalSold * price) : '-'}</span>
+                        <span class="text-[11px] text-vintage-warm/80">${price > 0 ? `Falta cobrar: ${formatCurrencyARS(totalPendingTickets * price)}` : 'Cargá el valor arriba'}</span>
+                    </div>
+                `;
+            }
+
+            const searchQuery = normalizeKey(document.getElementById('tickets-search-input')?.value || '');
+            const filteredStudents = allStudents.filter(st => {
+                const matchFilter = appState.ticketsFilter === 'all' || st.ticketInfo.statusCode === appState.ticketsFilter;
+                const matchSearch = !searchQuery ||
+                    normalizeKey(st.displayName).includes(searchQuery) ||
+                    Array.from(st.teachersSet).some(t => normalizeKey(t).includes(searchQuery));
+                return matchFilter && matchSearch;
+            });
+
+            const listContainer = document.getElementById('tickets-students-list');
+            if (!listContainer) return;
+
+            if (allStudents.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="bg-white rounded-2xl p-10 text-center border border-vintage-warm">
+                        <div class="w-14 h-14 rounded-2xl bg-vintage-sand text-vintage-terracotta mx-auto flex items-center justify-center mb-3">
+                            <i data-lucide="ticket" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-base font-bold text-vintage-ink">Aún no hay estudiantes participantes</h3>
+                        <p class="text-xs text-vintage-muted mt-1">Agregá canciones y estudiantes en la pestaña "1. Carga por Canción" para gestionar sus entradas.</p>
+                    </div>
+                `;
+                lucide.createIcons({ root: listContainer });
+                return;
+            }
+
+            if (filteredStudents.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-vintage-warm">
+                        <p class="text-sm font-semibold text-vintage-muted">No hay estudiantes que coincidan con el filtro seleccionado.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listContainer.innerHTML = filteredStudents.map(st => {
+                const tk = st.ticketInfo;
+                const teachersStr = Array.from(st.teachersSet).join(', ');
+
+                const statusStyles = {
+                    not_picked: {
+                        badge: 'bg-stone-100 text-stone-700 border-stone-200',
+                        icon: 'clock',
+                        border: 'border-l-stone-300'
+                    },
+                    pending_settlement: {
+                        badge: 'bg-amber-100 text-amber-900 border-amber-200',
+                        icon: 'alert-circle',
+                        border: 'border-l-amber-500'
+                    },
+                    partial: {
+                        badge: 'bg-sky-100 text-sky-900 border-sky-200',
+                        icon: 'pie-chart',
+                        border: 'border-l-sky-500'
+                    },
+                    settled: {
+                        badge: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+                        icon: 'check-circle-2',
+                        border: 'border-l-emerald-600'
+                    }
+                };
+                const stStyle = statusStyles[tk.statusCode] || statusStyles.not_picked;
+
+                return `
+                    <div class="bg-white rounded-2xl border border-vintage-warm border-l-4 ${stStyle.border} shadow-sm p-4 sm:p-5 transition-all">
+                        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                            <!-- Info Estudiante + Estado -->
+                            <div class="min-w-0 flex-1 space-y-1.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="font-bold text-base text-vintage-forest">${escapeHTML(st.displayName)}</h3>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${stStyle.badge}">
+                                        <i data-lucide="${stStyle.icon}" class="w-3.5 h-3.5"></i>
+                                        ${escapeHTML(tk.statusLabel)}
+                                    </span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-vintage-muted">
+                                    <span>Profe: <strong class="text-vintage-ink font-medium">${escapeHTML(teachersStr)}</strong></span>
+                                    <span>· ${st.appearances.length} ${st.appearances.length === 1 ? 'tema' : 'temas'}</span>
+                                    ${price > 0 && tk.pickedUp ? `
+                                        <span class="text-emerald-700 font-semibold">· Rendido: ${formatCurrencyARS(tk.amountCollected)}</span>
+                                        ${tk.amountPending > 0 ? `<span class="text-amber-700 font-semibold">· Falta: ${formatCurrencyARS(tk.amountPending)}</span>` : ''}
+                                    ` : ''}
+                                </div>
+                            </div>
+
+                            <!-- Controles Interactivos de Retiro, Entregadas y Vendidas -->
+                            <div class="flex flex-wrap items-center gap-3">
+                                <!-- Paso 1: Retiro -->
+                                <div class="flex items-center gap-1.5 bg-vintage-cream p-1.5 rounded-xl border border-vintage-warm">
+                                    <button type="button" onclick="toggleStudentTicketsPickedUp('${st.key}')"
+                                        class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                                            tk.pickedUp
+                                                ? 'bg-vintage-forest text-white shadow-sm'
+                                                : 'bg-white text-vintage-muted hover:text-vintage-ink border border-vintage-warm'
+                                        }">
+                                        <i data-lucide="${tk.pickedUp ? 'check-square' : 'square'}" class="w-3.5 h-3.5"></i>
+                                        <span>${tk.pickedUp ? 'Retiradas' : 'No retiró'}</span>
+                                    </button>
+                                    ${!tk.pickedUp ? `
+                                        <button type="button" onclick="deliverBaseFiveTickets('${st.key}')"
+                                            class="px-2.5 py-1.5 rounded-lg bg-vintage-terracotta hover:bg-vintage-terracottaDark text-white text-xs font-semibold transition-colors">
+                                            Entregar 5 base
+                                        </button>
+                                    ` : ''}
+                                </div>
+
+                                <!-- Paso 2: Cantidad Entregadas -->
+                                <div class="flex items-center gap-1.5 bg-vintage-cream px-2.5 py-1.5 rounded-xl border border-vintage-warm">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-vintage-muted mr-1">Entregadas:</span>
+                                    <button type="button" onclick="adjustStudentTicketsDelivered('${st.key}', -1)"
+                                        class="w-7 h-7 rounded-lg bg-white hover:bg-vintage-sand border border-vintage-warm font-bold text-sm text-vintage-ink flex items-center justify-center">
+                                        -1
+                                    </button>
+                                    <input type="number" min="0" value="${tk.delivered}"
+                                        onchange="setStudentTicketsDeliveredDirect('${st.key}', this.value)"
+                                        class="w-12 text-center py-1 rounded-lg bg-white border border-vintage-warm text-sm font-bold text-vintage-forest outline-none focus:border-vintage-terracotta">
+                                    <button type="button" onclick="adjustStudentTicketsDelivered('${st.key}', 1)"
+                                        class="w-7 h-7 rounded-lg bg-white hover:bg-vintage-sand border border-vintage-warm font-bold text-sm text-vintage-ink flex items-center justify-center">
+                                        +1
+                                    </button>
+                                </div>
+
+                                <!-- Paso 3: Cantidad Vendidas / Rendidas -->
+                                <div class="flex items-center gap-1.5 bg-vintage-cream px-2.5 py-1.5 rounded-xl border border-vintage-warm ${!tk.pickedUp ? 'opacity-50' : ''}">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 mr-1">Rendidas:</span>
+                                    <button type="button" ${!tk.pickedUp ? 'disabled' : ''} onclick="adjustStudentTicketsSold('${st.key}', -1)"
+                                        class="w-7 h-7 rounded-lg bg-white hover:bg-vintage-sand disabled:opacity-40 border border-vintage-warm font-bold text-sm text-vintage-ink flex items-center justify-center">
+                                        -1
+                                    </button>
+                                    <input type="number" min="0" max="${tk.delivered}" ${!tk.pickedUp ? 'disabled' : ''} value="${tk.sold}"
+                                        onchange="setStudentTicketsSoldDirect('${st.key}', this.value)"
+                                        class="w-12 text-center py-1 rounded-lg bg-white border border-vintage-warm text-sm font-bold text-emerald-700 outline-none focus:border-vintage-terracotta">
+                                    <button type="button" ${!tk.pickedUp ? 'disabled' : ''} onclick="adjustStudentTicketsSold('${st.key}', 1)"
+                                        class="w-7 h-7 rounded-lg bg-white hover:bg-vintage-sand disabled:opacity-40 border border-vintage-warm font-bold text-sm text-vintage-ink flex items-center justify-center">
+                                        +1
+                                    </button>
+                                    <button type="button" ${!tk.pickedUp || tk.sold >= tk.delivered ? 'disabled' : ''} onclick="settleAllStudentTickets('${st.key}')"
+                                        class="ml-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white text-xs font-semibold transition-colors">
+                                        Rendir todas
+                                    </button>
+                                </div>
+
+                                <!-- Observación de pago / transferencia -->
+                                <input type="text" value="${escapeHTML(tk.note)}"
+                                    onchange="setStudentTicketNote('${st.key}', this.value)"
+                                    placeholder="Nota (ej: Transfirió MP, devolvió 1...)"
+                                    class="w-full sm:w-52 px-3 py-2 rounded-xl bg-vintage-cream border border-vintage-warm text-xs outline-none focus:border-vintage-terracotta">
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons({ root: listContainer });
+        }
+
         function renderAll() {
             updateGlobalStatsAndDatalists();
             renderSongsList();
             renderSongDetail();
             if (appState.activeTab === 'attendance') {
                 renderAttendanceView();
+            } else if (appState.activeTab === 'tickets') {
+                renderTicketsView();
             } else if (appState.activeTab === 'students') {
                 renderStudentsSummary();
             }
@@ -2573,9 +3082,15 @@ function doPost(e) {
                     ? `${att.attendedEffective}/${att.summonedCount} (${att.attendancePct}%)`
                     : 'Sin ensayos';
 
+                const tk = st.ticketInfo;
+                const ticketExcelSummary = tk.pickedUp
+                    ? `${tk.statusLabel} (${tk.sold}/${tk.delivered})`
+                    : 'Sin retirar';
+
                 return {
                     'Estudiante': st.displayName,
                     'Cantidad de Canciones': st.appearances.length,
+                    'Entradas': ticketExcelSummary,
                     'Asistencia Ensayos': attSummary,
                     'Inasistencias': att.absentCount,
                     'Instrumentos': Array.from(st.instrumentsSet).join(', '),
@@ -2618,6 +3133,47 @@ function doPost(e) {
                 return row;
             });
 
+            // Hoja 4: Control de Entradas por Estudiante
+            const price = Number(appState.ticketPrice) || 0;
+            let sumDelivered = 0;
+            let sumSold = 0;
+            let sumPending = 0;
+
+            const sheet4Rows = studentsData.map(st => {
+                const tk = st.ticketInfo;
+                sumDelivered += tk.delivered;
+                sumSold += tk.sold;
+                sumPending += tk.pending;
+
+                return {
+                    'Estudiante': st.displayName,
+                    'Profesores': Array.from(st.teachersSet).join(', '),
+                    'Estado Retiro': tk.pickedUp ? 'Retiradas' : 'Sin retirar',
+                    'Entradas Entregadas': tk.delivered,
+                    'Entradas Vendidas / Rendidas': tk.sold,
+                    'Entradas Pendientes': tk.pending,
+                    'Estado Rendición': tk.statusLabel,
+                    'Monto Rendido ($)': price > 0 ? tk.amountCollected : '-',
+                    'Saldo Pendiente ($)': price > 0 ? tk.amountPending : '-',
+                    'Notas / Observaciones': tk.note || ''
+                };
+            });
+
+            if (sheet4Rows.length > 0) {
+                sheet4Rows.push({
+                    'Estudiante': 'TOTAL GENERAL',
+                    'Profesores': '',
+                    'Estado Retiro': '',
+                    'Entradas Entregadas': sumDelivered,
+                    'Entradas Vendidas / Rendidas': sumSold,
+                    'Entradas Pendientes': sumPending,
+                    'Estado Rendición': '',
+                    'Monto Rendido ($)': price > 0 ? sumSold * price : '-',
+                    'Saldo Pendiente ($)': price > 0 ? sumPending * price : '-',
+                    'Notas / Observaciones': price > 0 ? `Valor unitario: $${price}` : ''
+                });
+            }
+
             const wb = XLSX.utils.book_new();
 
             const ws1 = XLSX.utils.json_to_sheet(sheet1Rows);
@@ -2628,7 +3184,7 @@ function doPost(e) {
 
             const ws2 = XLSX.utils.json_to_sheet(sheet2Rows.length > 0 ? sheet2Rows : [{ 'Info': 'Sin estudiantes cargados' }]);
             ws2['!cols'] = [
-                { wch: 26 }, { wch: 20 }, { wch: 22 }, { wch: 15 }, { wch: 25 }, { wch: 22 }, { wch: 65 }
+                { wch: 26 }, { wch: 20 }, { wch: 28 }, { wch: 22 }, { wch: 15 }, { wch: 25 }, { wch: 22 }, { wch: 65 }
             ];
             XLSX.utils.book_append_sheet(wb, ws2, 'Resumen Estudiantes');
 
@@ -2647,18 +3203,30 @@ function doPost(e) {
             ];
             XLSX.utils.book_append_sheet(wb, ws3, 'Asistencia Ensayos');
 
+            const ws4 = XLSX.utils.json_to_sheet(
+                sheet4Rows.length > 0
+                    ? sheet4Rows
+                    : [{ 'Info': 'Sin estudiantes cargados para control de entradas' }]
+            );
+            ws4['!cols'] = [
+                { wch: 26 }, { wch: 22 }, { wch: 15 }, { wch: 20 }, { wch: 25 }, { wch: 20 }, { wch: 24 }, { wch: 18 }, { wch: 18 }, { wch: 32 }
+            ];
+            XLSX.utils.book_append_sheet(wb, ws4, 'Control Entradas');
+
             const today = getTodayISO();
             const filename = `Recital_Vintage_Musica_${today}.xlsx`;
             XLSX.writeFile(wb, filename);
 
-            showToast('¡Archivo Excel descargado con las 3 hojas!');
+            showToast('¡Archivo Excel descargado con las 4 hojas!');
         }
 
         // --- RESPALDO JSON, DATOS DE EJEMPLO Y LIMPIEZA ---
         function exportBackupJSON() {
             const backupPayload = {
                 songs: appState.songs,
-                rehearsals: appState.rehearsals
+                rehearsals: appState.rehearsals,
+                tickets: appState.tickets || {},
+                ticketPrice: Number(appState.ticketPrice) || 0
             };
             const dataStr = JSON.stringify(backupPayload, null, 2);
             const blob = new Blob([dataStr], { type: 'application/json' });
@@ -2683,9 +3251,13 @@ function doPost(e) {
                     if (Array.isArray(parsed)) {
                         appState.songs = parsed;
                         appState.rehearsals = [];
+                        appState.tickets = {};
+                        appState.ticketPrice = 0;
                     } else if (parsed && Array.isArray(parsed.songs)) {
                         appState.songs = parsed.songs;
                         appState.rehearsals = Array.isArray(parsed.rehearsals) ? parsed.rehearsals : [];
+                        appState.tickets = (parsed.tickets && typeof parsed.tickets === 'object' && !Array.isArray(parsed.tickets)) ? parsed.tickets : {};
+                        appState.ticketPrice = Number(parsed.ticketPrice) || 0;
                     } else {
                         throw new Error('Formato inválido');
                     }
@@ -2768,9 +3340,18 @@ function doPost(e) {
 
                 appState.selectedSongId = s1Id;
                 appState.selectedSessionId = appState.rehearsals[0].id;
+                appState.ticketPrice = 5000;
+                appState.tickets = {
+                    'lucas gómez': { pickedUp: true, delivered: 5, sold: 5, note: 'Transfirió completo por MP' },
+                    'martina rodríguez': { pickedUp: true, delivered: 7, sold: 5, note: 'Pidió 2 extra, rindió 5' },
+                    'mateo fernández': { pickedUp: true, delivered: 5, sold: 0, note: 'Retiró en clase' },
+                    'valentina ruiz': { pickedUp: false, delivered: 0, sold: 0, note: '' },
+                    'camila sosa': { pickedUp: true, delivered: 5, sold: 5, note: 'Pagó en efectivo' },
+                    'julián pereyra': { pickedUp: false, delivered: 0, sold: 0, note: '' }
+                };
                 saveState();
                 renderAll();
-                showToast('Datos de ejemplo con ensayos cargados');
+                showToast('Datos de ejemplo con ensayos y entradas cargados');
             };
 
             if (appState.songs.length > 0 || appState.rehearsals.length > 0) {
@@ -2792,6 +3373,8 @@ function doPost(e) {
                 () => {
                     appState.songs = [];
                     appState.rehearsals = [];
+                    appState.tickets = {};
+                    appState.ticketPrice = 0;
                     appState.selectedSongId = null;
                     appState.selectedSessionId = null;
                     saveState();
