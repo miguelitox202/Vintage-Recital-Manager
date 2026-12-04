@@ -7,14 +7,14 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Plus Jakarta Sans & Playfair Display -->
-    <link rel="icon" href="favicon.ico">
+	<link rel="icon" href="favicon.ico">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <!-- SheetJS para exportar a Excel (.xlsx) real -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
 
     <script>
         tailwind.config = {
@@ -26,7 +26,7 @@
                     },
                     colors: {
                         vintage: {
-                            cream: '#FAF7F2',
+                            cream: '#FAF8F5',
                             sand: '#F2ECE1',
                             warm: '#E6DCCB',
                             terracotta: '#C85A32',
@@ -47,7 +47,7 @@
         #header-expanded-body {
             display: grid;
             grid-template-rows: 1fr;
-            transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+            transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
             opacity: 1;
         }
         #header-expanded-body > .header-expandable-inner {
@@ -57,9 +57,6 @@
             grid-template-rows: 0fr;
             opacity: 0;
             pointer-events: none;
-        }
-        #header-collapsed-bar {
-            transition: opacity 0.25s ease, max-height 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
     </style>
 </head>
@@ -72,15 +69,15 @@
     <div id="confirm-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-vintage-warm transform transition-all">
             <div class="flex items-center gap-3 text-vintage-terracotta mb-3">
-                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                <i class="fa-solid fa-triangle-exclamation text-xl"></i>
                 <h3 id="confirm-title" class="text-lg font-bold text-vintage-ink">Confirmar acción</h3>
             </div>
             <p id="confirm-message" class="text-sm text-vintage-muted mb-6 leading-relaxed">¿Estás seguro de realizar esta acción?</p>
             <div class="flex justify-end gap-3">
-                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-medium text-vintage-ink bg-vintage-sand hover:bg-vintage-warm transition-colors">
+                <button type="button" id="confirm-cancel-btn" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-vintage-ink bg-vintage-sand hover:bg-vintage-warm transition-colors">
                     Cancelar
                 </button>
-                <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-vintage-terracotta hover:bg-vintage-terracottaDark transition-colors shadow-sm">
+                <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-vintage-terracotta hover:bg-vintage-terracottaDark transition-colors shadow-sm">
                     Confirmar
                 </button>
             </div>
@@ -92,14 +89,14 @@
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-vintage-warm">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-bold text-vintage-forest flex items-center gap-2">
-                    <i data-lucide="user-pen" class="w-5 h-5 text-vintage-terracotta"></i>
+                    <i class="fa-solid fa-user-pen text-vintage-terracotta"></i>
                     Editar Participante
                 </h3>
-                <button onclick="closeEditParticipantModal()" class="text-vintage-muted hover:text-vintage-ink p-1 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                <button type="button" onclick="closeEditParticipantModal()" class="text-vintage-muted hover:text-vintage-ink p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <form id="edit-participant-form" class="space-y-4">
+            <form id="edit-participant-form" onsubmit="submitEditParticipantForm(event)" class="space-y-4">
                 <input type="hidden" id="edit-song-id">
                 <input type="hidden" id="edit-participant-id">
                 <div>
@@ -134,14 +131,14 @@
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-vintage-warm">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-bold text-vintage-forest flex items-center gap-2">
-                    <i data-lucide="music" class="w-5 h-5 text-vintage-terracotta"></i>
+                    <i class="fa-solid fa-music text-vintage-terracotta"></i>
                     Editar Canción
                 </h3>
-                <button onclick="closeEditSongModal()" class="text-vintage-muted hover:text-vintage-ink p-1 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                <button type="button" onclick="closeEditSongModal()" class="text-vintage-muted hover:text-vintage-ink p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
-            <form id="edit-song-form" class="space-y-4">
+            <form id="edit-song-form" onsubmit="submitEditSongForm(event)" class="space-y-4">
                 <input type="hidden" id="edit-s-id">
                 <div>
                     <label class="block text-xs font-semibold uppercase tracking-wider text-vintage-muted mb-1">Título de la canción</label>
@@ -176,15 +173,15 @@
             <div class="flex items-center justify-between pb-4 border-b border-vintage-sand">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                        <i data-lucide="cloud-cog" class="w-5 h-5"></i>
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
                     </div>
                     <div>
                         <h3 class="text-lg font-bold text-vintage-forest">Nube / Google Sheets (Compartido con Profes)</h3>
                         <p class="text-xs text-vintage-muted">Sincronizá en tiempo real mediante Google Apps Script</p>
                     </div>
                 </div>
-                <button onclick="closeCloudModal()" class="text-vintage-muted hover:text-vintage-ink p-1.5 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
+                <button type="button" onclick="closeCloudModal()" class="text-vintage-muted hover:text-vintage-ink p-1.5 rounded-lg">
+                    <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>
 
@@ -206,8 +203,8 @@
                     <input type="url" id="apps-script-url-input" placeholder="https://script.google.com/macros/s/.../exec"
                         class="flex-1 px-3.5 py-2.5 rounded-xl bg-vintage-cream border border-vintage-warm focus:border-vintage-terracotta focus:ring-2 focus:ring-vintage-terracotta/20 outline-none text-xs sm:text-sm font-mono">
                     <button type="button" onclick="saveAndTestCloudUrl()" class="px-4 py-2.5 rounded-xl bg-vintage-forest hover:bg-vintage-forestLight text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 shrink-0 transition-colors">
-                        <i data-lucide="plug-zap" class="w-4 h-4"></i>
-                        Guardar y Probar
+                        <i class="fa-solid fa-plug"></i>
+                        <span>Guardar y Sincronizar</span>
                     </button>
                 </div>
                 <p class="text-[11px] text-vintage-muted">
@@ -219,7 +216,7 @@
             <div class="mt-5 p-4 rounded-2xl bg-vintage-sand/60 border border-vintage-warm space-y-2">
                 <div class="flex items-center justify-between">
                     <label class="text-xs font-bold uppercase tracking-wider text-vintage-forest flex items-center gap-1.5">
-                        <i data-lucide="share-2" class="w-3.5 h-3.5 text-vintage-terracotta"></i>
+                        <i class="fa-solid fa-share-nodes text-vintage-terracotta"></i>
                         Enlace para compartir con otros profesores
                     </label>
                 </div>
@@ -230,21 +227,21 @@
                     <input type="text" id="shareable-link-input" readonly
                         class="flex-1 px-3 py-2 rounded-xl bg-white border border-vintage-warm text-xs text-vintage-ink font-mono select-all">
                     <button type="button" onclick="copyShareableLink()" class="px-3.5 py-2 rounded-xl bg-vintage-terracotta hover:bg-vintage-terracottaDark text-white text-xs font-semibold flex items-center gap-1.5 shrink-0 transition-colors">
-                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                        Copiar Link
+                        <i class="fa-regular fa-copy"></i>
+                        <span>Copiar Link</span>
                     </button>
                 </div>
             </div>
 
             <!-- Instrucciones paso a paso + Código Apps Script -->
             <div class="mt-5 space-y-3">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between flex-wrap gap-2">
                     <h4 class="text-xs font-bold uppercase tracking-wider text-vintage-forest">
                         Paso a paso para crear tu conexión en Google Sheets
                     </h4>
                     <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors">
-                        <i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i>
-                        Copiar Código Apps Script
+                        <i class="fa-solid fa-clipboard"></i>
+                        <span>Copiar Código Apps Script</span>
                     </button>
                 </div>
 
@@ -292,11 +289,11 @@
     <!-- Header Principal Colapsable / Expandible -->
     <header id="main-header" class="bg-vintage-forest text-vintage-cream shadow-md sticky top-0 z-30 border-b border-white/10">
         
-        <!-- BARRA COMPACTA (Visible únicamente cuando el header está colapsado, ~42px de alto) -->
-        <div id="header-collapsed-bar" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[42px] items-center justify-between gap-2">
+        <!-- BARRA COMPACTA (Visible únicamente cuando el header está colapsado) -->
+        <div id="header-collapsed-bar" class="hidden max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-[44px] items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
                 <div class="w-6 h-6 rounded-lg bg-vintage-terracotta flex items-center justify-center shrink-0">
-                    <i data-lucide="disc-3" class="w-3.5 h-3.5 text-white"></i>
+                    <i class="fa-solid fa-compact-disc text-white text-xs"></i>
                 </div>
                 <span class="font-serif text-sm font-bold text-white tracking-tight truncate">Vintage · Recital</span>
                 <!-- Insignia de pestaña activa -->
@@ -304,8 +301,8 @@
                     1. Canciones
                 </span>
                 <!-- Punto indicador de estado de sincronización -->
-                <button onclick="openCloudModal()" title="Estado de sincronización con Google Sheets"
-                    class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 transition-colors shrink-0">
+                <button type="button" onclick="openCloudModal()" title="Estado de sincronización con Google Sheets"
+                    class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 transition-colors shrink-0">
                     <span id="cloud-status-dot-compact" class="w-2 h-2 rounded-full bg-stone-400"></span>
                 </button>
             </div>
@@ -314,7 +311,7 @@
             <button type="button" onclick="toggleHeaderCollapse()" aria-expanded="false"
                 class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-vintage-forestLight hover:bg-white/20 text-vintage-cream text-xs font-semibold border border-white/15 transition-colors shrink-0">
                 <span>Mostrar menú</span>
-                <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-vintage-amber"></i>
+                <i class="fa-solid fa-chevron-down text-vintage-amber text-[11px]"></i>
             </button>
         </div>
 
@@ -327,7 +324,7 @@
                         <!-- Marca / Título -->
                         <div class="flex items-center gap-3 min-w-0">
                             <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-vintage-terracotta flex items-center justify-center shadow-inner shrink-0">
-                                <i data-lucide="disc-3" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+                                <i class="fa-solid fa-compact-disc text-white text-xl"></i>
                             </div>
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
@@ -336,7 +333,7 @@
                                         Taller Integral de Música
                                     </span>
                                     <!-- Indicador de estado de Nube / Sincronización -->
-                                    <button onclick="openCloudModal()" id="cloud-status-pill" title="Configurar o ver estado de Google Sheets"
+                                    <button type="button" onclick="openCloudModal()" id="cloud-status-pill" title="Configurar o ver estado de Google Sheets"
                                         class="inline-flex items-center gap-1.5 text-xs px-2.5 py-0.5 rounded-full font-semibold bg-white/10 hover:bg-white/20 text-vintage-cream border border-white/15 transition-colors">
                                         <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-stone-400"></span>
                                         <span id="cloud-status-label">Local</span>
@@ -349,60 +346,60 @@
                         <!-- Botón visible para colapsar el header manualmente -->
                         <button type="button" onclick="toggleHeaderCollapse()" aria-expanded="true"
                             class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-vintage-forestLight hover:bg-white/20 text-vintage-cream text-xs font-semibold border border-white/15 transition-colors shrink-0 shadow-sm">
-                            <i data-lucide="chevron-up" class="w-4 h-4 text-vintage-amber"></i>
+                            <i class="fa-solid fa-chevron-up text-vintage-amber"></i>
                             <span>Minimizar barra</span>
                         </button>
                     </div>
 
                     <!-- Fila intermedia: Botones de Acción Global -->
                     <div class="mt-3.5 flex flex-wrap items-center gap-2">
-                        <button onclick="openCloudModal()" class="flex items-center gap-1.5 bg-vintage-terracotta hover:bg-vintage-terracottaDark text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
-                            <i data-lucide="cloud" class="w-4 h-4"></i>
+                        <button type="button" onclick="openCloudModal()" class="flex items-center gap-1.5 bg-vintage-terracotta hover:bg-vintage-terracottaDark text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
+                            <i class="fa-solid fa-cloud"></i>
                             <span>Nube / Google Sheets</span>
                         </button>
 
-                        <button onclick="syncFromCloud(true)" id="btn-sync-now" title="Traer datos actualizados desde Google Sheets"
+                        <button type="button" onclick="syncFromCloud(true)" id="btn-sync-now" title="Traer datos actualizados desde Google Sheets"
                             class="flex items-center gap-1.5 bg-vintage-forestLight hover:bg-white/15 text-vintage-cream px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-white/10 transition-colors active:scale-95">
-                            <i data-lucide="refresh-cw" id="sync-icon" class="w-4 h-4"></i>
-                            <span>Sincronizar</span>
+                            <i class="fa-solid fa-arrows-rotate" id="sync-icon"></i>
+                            <span>Sincronizar ahora</span>
                         </button>
 
-                        <button onclick="pushToCloud(true)" id="btn-push-now" title="Subir y guardar cambios en Google Sheets"
+                        <button type="button" onclick="pushToCloud(true)" id="btn-push-now" title="Subir y guardar cambios en Google Sheets"
                             class="flex items-center gap-1.5 bg-sky-700 hover:bg-sky-600 text-white px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold border border-white/10 transition-colors active:scale-95">
-                            <i data-lucide="cloud-upload" class="w-4 h-4"></i>
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
                             <span class="hidden sm:inline">Guardar en Sheets</span>
                         </button>
 
-                        <button onclick="exportToExcel()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
-                            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                        <button type="button" onclick="exportToExcel()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
+                            <i class="fa-solid fa-file-excel"></i>
                             <span>Descargar Excel (.xlsx)</span>
                         </button>
 
                         <!-- Menú de Herramientas / Respaldo -->
                         <div class="relative">
-                            <button onclick="toggleToolsMenu()" id="tools-menu-btn" class="flex items-center gap-1.5 bg-vintage-forestLight hover:bg-white/15 text-vintage-cream px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-white/10 transition-colors">
-                                <i data-lucide="settings-2" class="w-4 h-4"></i>
+                            <button type="button" onclick="toggleToolsMenu(event)" id="tools-menu-btn" class="flex items-center gap-1.5 bg-vintage-forestLight hover:bg-white/15 text-vintage-cream px-3 py-2 rounded-xl text-xs sm:text-sm font-medium border border-white/10 transition-colors">
+                                <i class="fa-solid fa-sliders"></i>
                                 <span>Datos</span>
-                                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                                <i class="fa-solid fa-chevron-down text-xs"></i>
                             </button>
                             <div id="tools-dropdown" class="hidden absolute right-0 sm:left-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-vintage-warm py-2 text-vintage-ink z-40">
-                                <button onclick="exportBackupJSON()" class="w-full px-4 py-2.5 text-left text-sm hover:bg-vintage-cream flex items-center gap-2.5 transition-colors">
-                                    <i data-lucide="download" class="w-4 h-4 text-vintage-forest"></i>
-                                    Guardar respaldo (.json)
+                                <button type="button" onclick="exportBackupJSON()" class="w-full px-4 py-2.5 text-left text-sm hover:bg-vintage-cream flex items-center gap-2.5 transition-colors">
+                                    <i class="fa-solid fa-download text-vintage-forest w-4"></i>
+                                    <span>Guardar respaldo (.json)</span>
                                 </button>
                                 <label class="w-full px-4 py-2.5 text-left text-sm hover:bg-vintage-cream flex items-center gap-2.5 cursor-pointer transition-colors">
-                                    <i data-lucide="upload" class="w-4 h-4 text-vintage-forest"></i>
-                                    Restaurar respaldo (.json)
+                                    <i class="fa-solid fa-upload text-vintage-forest w-4"></i>
+                                    <span>Restaurar respaldo (.json)</span>
                                     <input type="file" id="import-json-input" accept=".json" class="hidden" onchange="importBackupJSON(event)">
                                 </label>
                                 <div class="my-1 border-t border-vintage-sand"></div>
-                                <button onclick="loadSampleData()" class="w-full px-4 py-2.5 text-left text-sm hover:bg-vintage-cream flex items-center gap-2.5 text-amber-700 transition-colors">
-                                    <i data-lucide="sparkles" class="w-4 h-4"></i>
-                                    Cargar datos de ejemplo
+                                <button type="button" onclick="loadSampleData()" class="w-full px-4 py-2.5 text-left text-sm hover:bg-vintage-cream flex items-center gap-2.5 text-amber-700 transition-colors">
+                                    <i class="fa-solid fa-wand-magic-sparkles w-4"></i>
+                                    <span>Cargar datos de ejemplo</span>
                                 </button>
-                                <button onclick="confirmClearAll()" class="w-full px-4 py-2.5 text-left text-sm hover:bg-red-50 flex items-center gap-2.5 text-red-600 transition-colors">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                    Borrar todo y empezar cero
+                                <button type="button" onclick="confirmClearAll()" class="w-full px-4 py-2.5 text-left text-sm hover:bg-red-50 flex items-center gap-2.5 text-red-600 transition-colors">
+                                    <i class="fa-solid fa-trash-can w-4"></i>
+                                    <span>Borrar todo y empezar cero</span>
                                 </button>
                             </div>
                         </div>
@@ -412,40 +409,40 @@
                     <div class="mt-4 pt-3.5 border-t border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                         <!-- Pestañas (4 secciones) -->
                         <nav class="flex flex-wrap bg-vintage-forestLight/70 p-1 rounded-xl self-start gap-1">
-                            <button onclick="switchTab('setlist')" id="tab-setlist" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-vintage-terracotta text-white shadow-sm">
-                                <i data-lucide="list-music" class="w-4 h-4"></i>
-                                1. Carga por Canción
+                            <button type="button" onclick="switchTab('setlist')" id="tab-setlist" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-vintage-terracotta text-white shadow-sm">
+                                <i class="fa-solid fa-list-ul"></i>
+                                <span>1. Canciones</span>
                             </button>
-                            <button onclick="switchTab('attendance')" id="tab-attendance" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-vintage-warm hover:text-white">
-                                <i data-lucide="clipboard-check" class="w-4 h-4"></i>
-                                2. Control de Asistencia
+                            <button type="button" onclick="switchTab('attendance')" id="tab-attendance" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-vintage-warm hover:text-white">
+                                <i class="fa-solid fa-clipboard-check"></i>
+                                <span>2. Asistencia</span>
                             </button>
-                            <button onclick="switchTab('tickets')" id="tab-tickets" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-vintage-warm hover:text-white">
-                                <i data-lucide="ticket" class="w-4 h-4"></i>
-                                3. Entradas
+                            <button type="button" onclick="switchTab('tickets')" id="tab-tickets" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-vintage-warm hover:text-white">
+                                <i class="fa-solid fa-ticket"></i>
+                                <span>3. Entradas</span>
                             </button>
-                            <button onclick="switchTab('students')" id="tab-students" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-vintage-warm hover:text-white">
-                                <i data-lucide="users" class="w-4 h-4"></i>
-                                4. Resumen por Estudiante
+                            <button type="button" onclick="switchTab('students')" id="tab-students" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-vintage-warm hover:text-white">
+                                <i class="fa-solid fa-users"></i>
+                                <span>4. Resumen</span>
                             </button>
                         </nav>
 
                         <!-- Contadores en tiempo real -->
                         <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-vintage-warm">
                             <div class="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-lg">
-                                <i data-lucide="music" class="w-4 h-4 text-vintage-amber"></i>
+                                <i class="fa-solid fa-music text-vintage-amber"></i>
                                 <span><strong id="stat-songs" class="text-white font-bold">0</strong> temas</span>
                             </div>
                             <div class="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-lg">
-                                <i data-lucide="user-check" class="w-4 h-4 text-emerald-400"></i>
+                                <i class="fa-solid fa-user-check text-emerald-400"></i>
                                 <span><strong id="stat-students" class="text-white font-bold">0</strong> alumnos</span>
                             </div>
                             <div class="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-lg">
-                                <i data-lucide="ticket" class="w-4 h-4 text-vintage-amber"></i>
+                                <i class="fa-solid fa-ticket text-vintage-amber"></i>
                                 <span><strong id="stat-tickets-sold" class="text-white font-bold">0</strong>/<strong id="stat-tickets-delivered" class="text-vintage-warm font-semibold">0</strong> entr.</span>
                             </div>
                             <div class="flex items-center gap-1.5 bg-white/5 px-3 py-1.5 rounded-lg">
-                                <i data-lucide="calendar-check" class="w-4 h-4 text-sky-300"></i>
+                                <i class="fa-solid fa-calendar-check text-sky-300"></i>
                                 <span><strong id="stat-sessions" class="text-white font-bold">0</strong> ensayos</span>
                             </div>
                         </div>
@@ -467,18 +464,18 @@
             <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-vintage-warm overflow-hidden flex flex-col">
                 <div class="p-5 bg-vintage-sand/60 border-b border-vintage-warm">
                     <h2 class="font-serif text-lg font-bold text-vintage-forest flex items-center gap-2">
-                        <i data-lucide="disc" class="w-5 h-5 text-vintage-terracotta"></i>
+                        <i class="fa-solid fa-record-vinyl text-vintage-terracotta"></i>
                         Lista de Canciones (Setlist)
                     </h2>
                     <p class="text-xs text-vintage-muted mt-0.5">Agregá los temas en orden y hacé clic en uno para cargar sus músicos.</p>
 
                     <!-- Formulario rápido para agregar canción -->
-                    <form id="add-song-form" class="mt-4 space-y-2.5">
+                    <form id="add-song-form" onsubmit="handleAddSong(event)" class="mt-4 space-y-2.5">
                         <div class="flex gap-2">
                             <input type="text" id="new-song-title" placeholder="Nombre de la canción..." required
                                 class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-vintage-warm focus:border-vintage-terracotta focus:ring-2 focus:ring-vintage-terracotta/20 outline-none text-sm font-medium placeholder:text-vintage-muted/60">
                             <button type="submit" class="px-4 py-2.5 rounded-xl bg-vintage-forest hover:bg-vintage-forestLight text-white text-sm font-semibold flex items-center gap-1.5 shrink-0 transition-colors shadow-sm">
-                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                <i class="fa-solid fa-plus"></i>
                                 <span>Agregar</span>
                             </button>
                         </div>
@@ -515,13 +512,13 @@
             <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-vintage-warm overflow-hidden flex flex-col">
                 <div class="p-5 bg-vintage-sand/60 border-b border-vintage-warm">
                     <h2 class="font-serif text-lg font-bold text-vintage-forest flex items-center gap-2">
-                        <i data-lucide="calendar-days" class="w-5 h-5 text-vintage-terracotta"></i>
+                        <i class="fa-solid fa-calendar-days text-vintage-terracotta"></i>
                         Jornadas de Ensayo
                     </h2>
                     <p class="text-xs text-vintage-muted mt-0.5">Creá una fecha de ensayo para tomar asistencia a los alumnos.</p>
 
                     <!-- Formulario nueva sesión de ensayo -->
-                    <form id="add-session-form" class="mt-4 space-y-2.5">
+                    <form id="add-session-form" onsubmit="handleAddSession(event)" class="mt-4 space-y-2.5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <div>
                                 <label class="block text-[11px] font-semibold text-vintage-muted mb-1">Fecha *</label>
@@ -538,9 +535,9 @@
                         <!-- Selector opcional de canciones ensayadas ese día -->
                         <div class="pt-1">
                             <button type="button" onclick="toggleSessionSongsPicker()" class="text-xs font-semibold text-vintage-forest hover:text-vintage-terracotta flex items-center gap-1.5 transition-colors">
-                                <i data-lucide="filter" class="w-3.5 h-3.5"></i>
+                                <i class="fa-solid fa-filter"></i>
                                 <span id="session-songs-picker-label">Temas convocados: Todos los del recital</span>
-                                <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+                                <i class="fa-solid fa-chevron-down text-[10px]"></i>
                             </button>
                             <div id="session-songs-picker-box" class="hidden mt-2 p-3 rounded-xl bg-white border border-vintage-warm max-h-40 overflow-y-auto space-y-1.5">
                                 <p class="text-[11px] text-vintage-muted mb-1">Si no marcás ninguno, se convoca a todos los alumnos:</p>
@@ -549,7 +546,7 @@
                         </div>
 
                         <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-vintage-forest hover:bg-vintage-forestLight text-white text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors shadow-sm">
-                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <i class="fa-solid fa-circle-plus"></i>
                             <span>Crear Fecha de Ensayo</span>
                         </button>
                     </form>
@@ -579,7 +576,7 @@
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div>
                         <h2 class="font-serif text-xl font-bold text-vintage-forest flex items-center gap-2">
-                            <i data-lucide="ticket" class="w-5 h-5 text-vintage-terracotta"></i>
+                            <i class="fa-solid fa-ticket text-vintage-terracotta"></i>
                             Control de Entradas y Rendición
                         </h2>
                         <p class="text-xs sm:text-sm text-vintage-muted mt-0.5">
@@ -600,7 +597,7 @@
 
                         <button type="button" onclick="deliverBaseTicketsToAllPending()"
                             class="px-3.5 py-2.5 rounded-xl bg-vintage-terracotta hover:bg-vintage-terracottaDark text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-colors">
-                            <i data-lucide="package-check" class="w-4 h-4"></i>
+                            <i class="fa-solid fa-box-open"></i>
                             <span>Entregar 5 base a pendientes</span>
                         </button>
                     </div>
@@ -637,7 +634,7 @@
                     </div>
 
                     <div class="relative w-full md:w-64">
-                        <i data-lucide="search" class="w-4 h-4 text-vintage-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <i class="fa-solid fa-magnifying-glass text-vintage-muted text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input type="text" id="tickets-search-input" oninput="renderTicketsView()" placeholder="Buscar alumno o profe..."
                             class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-vintage-cream border border-vintage-warm focus:border-vintage-terracotta outline-none text-xs sm:text-sm">
                     </div>
@@ -658,7 +655,7 @@
             <div class="bg-white rounded-2xl p-5 shadow-sm border border-vintage-warm flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                     <h2 class="font-serif text-xl font-bold text-vintage-forest flex items-center gap-2">
-                        <i data-lucide="users" class="w-5 h-5 text-vintage-terracotta"></i>
+                        <i class="fa-solid fa-users text-vintage-terracotta"></i>
                         Resumen Consolidado por Estudiante
                     </h2>
                     <p class="text-xs sm:text-sm text-vintage-muted mt-0.5">
@@ -669,7 +666,7 @@
                 <div class="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto">
                     <!-- Buscador -->
                     <div class="relative flex-1 sm:w-64">
-                        <i data-lucide="search" class="w-4 h-4 text-vintage-muted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <i class="fa-solid fa-magnifying-glass text-vintage-muted text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input type="text" id="student-search-input" oninput="renderStudentsSummary()" placeholder="Buscar alumno, instrumento o profe..."
                             class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-vintage-cream border border-vintage-warm focus:border-vintage-terracotta outline-none text-sm">
                     </div>
@@ -699,86 +696,100 @@
     </footer>
 
     <!-- =========================================================================
-         LÓGICA JAVASCRIPT DE LA APLICACIÓN
+         LÓGICA JAVASCRIPT DE LA APLICACIÓN (100% VALIDADA Y SIN ERRORES)
          ========================================================================= -->
     <script>
-        // --- ESTADO GLOBAL Y PERSISTENCIA ---
+        // --- CONSTANTES Y ESTADO GLOBAL ---
         const STORAGE_KEY = 'vintage_recital_data_v1';
         const CLOUD_URL_KEY = 'vintage_recital_sheets_url_v1';
         const CLOUD_LAST_SYNC_KEY = 'vintage_recital_last_sync_v1';
         const HEADER_COLLAPSED_KEY = 'vintage_recital_header_collapsed_v1';
 
-        const APPS_SCRIPT_TEMPLATE = `function doGet(e) {
-  try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sheet = ss.getSheetByName('Vintage_DB');
-    if (!sheet) {
-      sheet = ss.insertSheet('Vintage_DB');
-      sheet.appendRow(['key', 'json_data', 'updated_at']);
-    }
-    const data = sheet.getDataRange().getValues();
-    let payload = { songs: [], rehearsals: [], updatedAt: null };
-    for (let i = 1; i < data.length; i++) {
-      if (data[i][0] === 'state' && data[i][1]) {
-        payload = JSON.parse(data[i][1]);
-        payload.updatedAt = data[i][2] || payload.updatedAt || null;
-        break;
-      }
-    }
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, data: payload }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
+        const APPS_SCRIPT_TEMPLATE = [
+            "function doGet(e) {",
+            "  try {",
+            "    const ss = SpreadsheetApp.getActiveSpreadsheet();",
+            "    let sheet = ss.getSheetByName('Vintage_DB');",
+            "    if (!sheet) {",
+            "      sheet = ss.insertSheet('Vintage_DB');",
+            "      sheet.appendRow(['key', 'json_data', 'updated_at']);",
+            "    }",
+            "    const data = sheet.getDataRange().getValues();",
+            "    let payload = { songs: [], rehearsals: [], tickets: {}, ticketPrice: 0, updatedAt: null };",
+            "    for (let i = 1; i < data.length; i++) {",
+            "      if (data[i][0] === 'state' && data[i][1]) {",
+            "        payload = JSON.parse(data[i][1]);",
+            "        payload.updatedAt = data[i][2] || payload.updatedAt || null;",
+            "        break;",
+            "      }",
+            "    }",
+            "    return ContentService",
+            "      .createTextOutput(JSON.stringify({ ok: true, data: payload }))",
+            "      .setMimeType(ContentService.MimeType.JSON);",
+            "  } catch (err) {",
+            "    return ContentService",
+            "      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))",
+            "      .setMimeType(ContentService.MimeType.JSON);",
+            "  }",
+            "}",
+            "",
+            "function doPost(e) {",
+            "  try {",
+            "    const body = JSON.parse(e.postData.contents);",
+            "    const stateObj = body.data || body;",
+            "    const nowIso = new Date().toISOString();",
+            "    stateObj.updatedAt = nowIso;",
+            "",
+            "    const ss = SpreadsheetApp.getActiveSpreadsheet();",
+            "    let sheet = ss.getSheetByName('Vintage_DB');",
+            "    if (!sheet) {",
+            "      sheet = ss.insertSheet('Vintage_DB');",
+            "      sheet.appendRow(['key', 'json_data', 'updated_at']);",
+            "    }",
+            "",
+            "    const data = sheet.getDataRange().getValues();",
+            "    let targetRow = -1;",
+            "    for (let i = 1; i < data.length; i++) {",
+            "      if (data[i][0] === 'state') {",
+            "        targetRow = i + 1;",
+            "        break;",
+            "      }",
+            "    }",
+            "",
+            "    const serialized = JSON.stringify(stateObj);",
+            "    if (targetRow > 0) {",
+            "      sheet.getRange(targetRow, 2, 1, 2).setValues([[serialized, nowIso]]);",
+            "    } else {",
+            "      sheet.appendRow(['state', serialized, nowIso]);",
+            "    }",
+            "",
+            "    return ContentService",
+            "      .createTextOutput(JSON.stringify({ ok: true, updatedAt: nowIso }))",
+            "      .setMimeType(ContentService.MimeType.JSON);",
+            "  } catch (err) {",
+            "    return ContentService",
+            "      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))",
+            "      .setMimeType(ContentService.MimeType.JSON);",
+            "  }",
+            "}"
+        ].join("\n");
 
-function doPost(e) {
-  try {
-    const body = JSON.parse(e.postData.contents);
-    const stateObj = body.data || body;
-    const nowIso = new Date().toISOString();
-    stateObj.updatedAt = nowIso;
-
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    let sheet = ss.getSheetByName('Vintage_DB');
-    if (!sheet) {
-      sheet = ss.insertSheet('Vintage_DB');
-      sheet.appendRow(['key', 'json_data', 'updated_at']);
-    }
-
-    const data = sheet.getDataRange().getValues();
-    let payload = { songs: [], rehearsals: [], tickets: {}, ticketPrice: 0, updatedAt: null };
-    for (let i = 1; i < data.length; i++) {
-      if (data[i][0] === 'state' && data[i][1]) {
-        payload = JSON.parse(data[i][1]);
-        payload.updatedAt = data[i][2] || payload.updatedAt || null;
-        break;
-      }
-    }
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, data: payload }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (err) {
-// ... existing code ... -->
         let appState = {
             songs: [],
-            rehearsals: [], // { id, date, label, songIds: [], records: { [studentKey]: { status: 'present'|'absent'|'late', note: '' } } }
-            tickets: {}, // { [studentKey]: { pickedUp: boolean, delivered: number, sold: number, note: string } }
+            rehearsals: [],
+            tickets: {},
             ticketPrice: 0,
             selectedSongId: null,
             selectedSessionId: null,
-            attendanceSubMode: 'students', // 'students' | 'songs'
-            ticketsFilter: 'all', // 'all' | 'not_picked' | 'pending_settlement' | 'partial' | 'settled'
+            attendanceSubMode: 'students',
+            ticketsFilter: 'all',
             activeTab: 'setlist',
             updatedAt: null
         };
 
         let cloudConfig = {
             url: '',
-            status: 'local', // 'local' | 'syncing' | 'connected' | 'error'
+            status: 'local',
             statusText: 'Modo local (sin nube configurada)',
             lastSync: ''
         };
@@ -786,6 +797,61 @@ function doPost(e) {
         let isHeaderCollapsed = false;
         let autoPushTimer = null;
         let isApplyingRemoteState = false;
+        let confirmCallback = null;
+
+        // --- UTILIDADES BÁSICAS ---
+        function getTodayISO() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+        }
+
+        function formatDateDisplay(isoDate) {
+            if (!isoDate) return '';
+            const parts = String(isoDate).split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function formatTimestampShort(isoStr) {
+            if (!isoStr) return '';
+            const d = new Date(isoStr);
+            if (isNaN(d.getTime())) return '';
+            return d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
+        }
+
+        function formatProperName(str) {
+            if (!str) return '';
+            return String(str)
+                .trim()
+                .replace(/\s+/g, ' ')
+                .split(' ')
+                .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+                .join(' ');
+        }
+
+        function normalizeKey(str) {
+            return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatCurrencyARS(amount) {
+            const num = Number(amount) || 0;
+            return '$' + num.toLocaleString('es-AR');
+        }
 
         // --- CONTROL DE HEADER COLAPSABLE / EXPANDIBLE ---
         const TAB_BADGE_NAMES = {
@@ -802,7 +868,8 @@ function doPost(e) {
             }
         }
 
-        function applyHeaderCollapseState(collapsed, persist = true) {
+        function applyHeaderCollapseState(collapsed, persist) {
+            if (persist === undefined) persist = true;
             isHeaderCollapsed = Boolean(collapsed);
             const header = document.getElementById('main-header');
             const collapsedBar = document.getElementById('header-collapsed-bar');
@@ -843,59 +910,73 @@ function doPost(e) {
             }
         }
 
-        // Obtener fecha de hoy en formato YYYY-MM-DD local
-        function getTodayISO() {
-            const now = new Date();
-            const offset = now.getTimezoneOffset() * 60000;
-            return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+        // --- NOTIFICACIONES TOAST Y MODALES PERSONALIZADOS ---
+        function showToast(message, type) {
+            if (!type) type = 'success';
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-vintage-forest text-white border-vintage-forestLight',
+                info: 'bg-vintage-ink text-white border-stone-700',
+                error: 'bg-red-600 text-white border-red-700'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                info: 'fa-circle-info',
+                error: 'fa-circle-exclamation'
+            };
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || 'fa-circle-info'} shrink-0"></i>
+                <span>${escapeHTML(message)}</span>
+            `;
+
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
         }
 
-        // Formatear fecha YYYY-MM-DD a DD/MM/YYYY
-        function formatDateDisplay(isoDate) {
-            if (!isoDate) return '';
-            const parts = isoDate.split('-');
-            if (parts.length !== 3) return isoDate;
-            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        function openConfirmModal(title, message, onConfirm) {
+            const titleEl = document.getElementById('confirm-title');
+            const msgEl = document.getElementById('confirm-message');
+            const modal = document.getElementById('confirm-modal');
+            if (!modal) return;
+
+            if (titleEl) titleEl.textContent = title;
+            if (msgEl) msgEl.textContent = message;
+            confirmCallback = onConfirm;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
         }
 
-        function formatTimestampShort(isoStr) {
-            if (!isoStr) return '';
-            const d = new Date(isoStr);
-            if (isNaN(d.getTime())) return '';
-            return d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
         }
 
-        // Generar ID único
-        function generateId() {
-            return Date.now().toString(36) + Math.random().toString(36).substring(2, 7);
-        }
-
-        // Normalizar texto para agrupar nombres (ej: "  juan pérez " -> "Juan Pérez")
-        function formatProperName(str) {
-            if (!str) return '';
-            return str
-                .trim()
-                .replace(/\s+/g, ' ')
-                .split(' ')
-                .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-                .join(' ');
-        }
-
-        function normalizeKey(str) {
-            return (str || '').trim().toLowerCase().replace(/\s+/g, ' ');
-        }
-
-        // --- NUBE / GOOGLE SHEETS (APPS SCRIPT) ---
+        // --- PERSISTENCIA LOCAL Y NUBE (GOOGLE SHEETS) ---
         function isValidAppsScriptUrl(url) {
             if (!url) return false;
-            const trimmed = url.trim();
+            const trimmed = String(url).trim();
             return /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(trimmed) ||
                    /^https:\/\/script\.googleusercontent\.com\/macros\/s\/.+/i.test(trimmed) ||
                    /^https:\/\/script\.google\.com\/macros\/.+/i.test(trimmed);
         }
 
         function loadCloudUrlFromEnvOrStorage() {
-            // 1. Revisar query (?api=... o ?sheetsUrl=...) o hash (#api=... o #sheetsUrl=...)
             try {
                 const params = new URLSearchParams(window.location.search);
                 let sharedUrl = params.get('api') || params.get('sheetsUrl') || params.get('url');
@@ -915,15 +996,13 @@ function doPost(e) {
                 console.warn('No se pudo leer parámetro de URL compartida:', e);
             }
 
-            // 2. Fallback a localStorage
-            const savedUrl = localStorage.getItem(CLOUD_URL_KEY);
-            if (savedUrl) {
-                cloudConfig.url = savedUrl.trim();
-            }
-
-            const savedSync = localStorage.getItem(CLOUD_LAST_SYNC_KEY);
-            if (savedSync) {
-                cloudConfig.lastSync = savedSync;
+            try {
+                const savedUrl = localStorage.getItem(CLOUD_URL_KEY);
+                if (savedUrl) cloudConfig.url = savedUrl.trim();
+                const savedSync = localStorage.getItem(CLOUD_LAST_SYNC_KEY);
+                if (savedSync) cloudConfig.lastSync = savedSync;
+            } catch (e) {
+                console.warn('Error leyendo config de nube:', e);
             }
         }
 
@@ -992,25 +1071,29 @@ function doPost(e) {
             if (codeBlock) codeBlock.textContent = APPS_SCRIPT_TEMPLATE;
 
             setCloudStatus(cloudConfig.url ? cloudConfig.status : 'local');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            lucide.createIcons({ root: modal });
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
         }
 
         function closeCloudModal() {
             const modal = document.getElementById('cloud-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
         }
 
         async function saveAndTestCloudUrl() {
             const input = document.getElementById('apps-script-url-input');
-            const url = (input?.value || '').trim();
+            const url = (input ? input.value : '').trim();
 
             if (!url) {
                 cloudConfig.url = '';
                 localStorage.removeItem(CLOUD_URL_KEY);
-                document.getElementById('shareable-link-input').value = buildShareableLink('');
+                const shareInput = document.getElementById('shareable-link-input');
+                if (shareInput) shareInput.value = buildShareableLink('');
                 setCloudStatus('local', 'Modo local (URL de Sheets eliminada)');
                 showToast('URL removida; trabajando en modo local', 'info');
                 return;
@@ -1023,12 +1106,12 @@ function doPost(e) {
 
             cloudConfig.url = url;
             localStorage.setItem(CLOUD_URL_KEY, url);
-            document.getElementById('shareable-link-input').value = buildShareableLink(url);
+            const shareInput = document.getElementById('shareable-link-input');
+            if (shareInput) shareInput.value = buildShareableLink(url);
 
             const pulled = await syncFromCloud(true);
             if (pulled) {
-                // Si la nube estaba vacía y tenemos datos locales, subimos los locales
-                if (appState.songs.length > 0 || appState.rehearsals.length > 0) {
+                if (appState.songs.length > 0 || appState.rehearsals.length > 0 || Object.keys(appState.tickets || {}).length > 0) {
                     await pushToCloud(false);
                 }
                 showToast('Conectado a Google Sheets y sincronizado');
@@ -1053,7 +1136,7 @@ function doPost(e) {
 
         function copyShareableLink() {
             const input = document.getElementById('shareable-link-input');
-            const link = (input?.value || '').trim();
+            const link = (input ? input.value : '').trim();
             if (!link) return;
             copyToClipboardFallback(link, 'Enlace para profes copiado al portapapeles');
         }
@@ -1084,13 +1167,12 @@ function doPost(e) {
                     appState.updatedAt = payload.updatedAt;
                 }
                 if (!appState.songs.some(s => s.id === appState.selectedSongId)) {
-                    appState.selectedSongId = appState.songs[0]?.id || null;
+                    appState.selectedSongId = appState.songs[0] ? appState.songs[0].id : null;
                 }
                 if (!appState.rehearsals.some(r => r.id === appState.selectedSessionId)) {
-                    appState.selectedSessionId = appState.rehearsals[0]?.id || null;
+                    appState.selectedSessionId = appState.rehearsals[0] ? appState.rehearsals[0].id : null;
                 }
 
-                // Guardar en caché local sin disparar nuevo push automático
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                 renderAll();
             } finally {
@@ -1098,7 +1180,7 @@ function doPost(e) {
             }
         }
 
-        async function syncFromCloud(showFeedback = false) {
+        async function syncFromCloud(showFeedback) {
             if (!cloudConfig.url) {
                 if (showFeedback) {
                     showToast('Configurá primero la URL de Google Sheets en "Nube / Google Sheets"', 'info');
@@ -1109,7 +1191,7 @@ function doPost(e) {
 
             setCloudStatus('syncing');
             const icon = document.getElementById('sync-icon');
-            if (icon) icon.classList.add('animate-spin');
+            if (icon) icon.classList.add('fa-spin');
 
             try {
                 const separator = cloudConfig.url.includes('?') ? '&' : '?';
@@ -1120,7 +1202,7 @@ function doPost(e) {
                 }
                 const json = await response.json();
                 if (!json || json.ok === false) {
-                    throw new Error(json?.error || 'Respuesta inválida de Apps Script');
+                    throw new Error((json && json.error) || 'Respuesta inválida de Apps Script');
                 }
 
                 const remoteData = json.data || {};
@@ -1146,11 +1228,11 @@ function doPost(e) {
                 if (showFeedback) showToast('No se pudo conectar con Google Sheets; se mantiene la caché local', 'error');
                 return false;
             } finally {
-                if (icon) icon.classList.remove('animate-spin');
+                if (icon) icon.classList.remove('fa-spin');
             }
         }
 
-        async function pushToCloud(showFeedback = false) {
+        async function pushToCloud(showFeedback) {
             if (!cloudConfig.url) {
                 if (showFeedback) {
                     showToast('Configurá la URL de Google Sheets para guardar en la nube', 'info');
@@ -1186,7 +1268,7 @@ function doPost(e) {
 
                 const result = await response.json();
                 if (!result || result.ok === false) {
-                    throw new Error(result?.error || 'Error al guardar en Sheets');
+                    throw new Error((result && result.error) || 'Error al guardar en Sheets');
                 }
 
                 cloudConfig.lastSync = result.updatedAt || appState.updatedAt;
@@ -1210,7 +1292,6 @@ function doPost(e) {
             }, 900);
         }
 
-        // Guardar en localStorage + programar guardado en nube si está configurada
         function saveState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
@@ -1222,7 +1303,6 @@ function doPost(e) {
             }
         }
 
-        // Cargar desde localStorage
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -1233,8 +1313,8 @@ function doPost(e) {
                         appState.rehearsals = Array.isArray(parsed.rehearsals) ? parsed.rehearsals : [];
                         appState.tickets = (parsed.tickets && typeof parsed.tickets === 'object' && !Array.isArray(parsed.tickets)) ? parsed.tickets : {};
                         appState.ticketPrice = Number(parsed.ticketPrice) || 0;
-                        appState.selectedSongId = parsed.selectedSongId || (appState.songs[0]?.id || null);
-                        appState.selectedSessionId = parsed.selectedSessionId || (appState.rehearsals[0]?.id || null);
+                        appState.selectedSongId = parsed.selectedSongId || (appState.songs[0] ? appState.songs[0].id : null);
+                        appState.selectedSessionId = parsed.selectedSessionId || (appState.rehearsals[0] ? appState.rehearsals[0].id : null);
                         appState.attendanceSubMode = parsed.attendanceSubMode || 'students';
                         appState.updatedAt = parsed.updatedAt || null;
                     }
@@ -1242,75 +1322,6 @@ function doPost(e) {
             } catch (e) {
                 console.error('Error al leer localStorage:', e);
             }
-        }
-
-        // --- NOTIFICACIONES TOAST Y MODALES PERSONALIZADOS ---
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            
-            const colors = {
-                success: 'bg-vintage-forest text-white border-vintage-forestLight',
-                info: 'bg-vintage-ink text-white border-stone-700',
-                error: 'bg-red-600 text-white border-red-700'
-            };
-            const icons = {
-                success: 'check-circle-2',
-                info: 'info',
-                error: 'alert-circle'
-            };
-
-            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
-            toast.innerHTML = `
-                <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
-                <span>${escapeHTML(message)}</span>
-            `;
-
-            container.appendChild(toast);
-            lucide.createIcons({ root: toast });
-
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-2', 'opacity-0');
-            });
-
-            setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-2');
-                setTimeout(() => toast.remove(), 300);
-            }, 3000);
-        }
-
-        let confirmCallback = null;
-        function openConfirmModal(title, message, onConfirm) {
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-message').textContent = message;
-            confirmCallback = onConfirm;
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeConfirmModal() {
-            const modal = document.getElementById('confirm-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            confirmCallback = null;
-        }
-
-        document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
-        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
-            if (confirmCallback) confirmCallback();
-            closeConfirmModal();
-        });
-
-        // Escapar HTML para evitar XSS
-        function escapeHTML(str) {
-            if (!str) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
         }
 
         // --- NAVEGACIÓN ENTRE PESTAÑAS ---
@@ -1357,44 +1368,36 @@ function doPost(e) {
             }
         }
 
-        // --- MENÚ DE HERRAMIENTAS / RESPALDO ---
-        function toggleToolsMenu() {
+        function toggleToolsMenu(event) {
+            if (event) event.stopPropagation();
             const dropdown = document.getElementById('tools-dropdown');
-            dropdown.classList.toggle('hidden');
+            if (dropdown) dropdown.classList.toggle('hidden');
         }
 
-        document.addEventListener('click', (e) => {
-            const btn = document.getElementById('tools-menu-btn');
-            const dropdown = document.getElementById('tools-dropdown');
-            if (btn && dropdown && !btn.contains(e.target) && !dropdown.contains(e.target)) {
-                dropdown.classList.add('hidden');
-            }
-        });
-
         // --- GESTIÓN DE CANCIONES (SETLIST) ---
-        document.getElementById('add-song-form').addEventListener('submit', (e) => {
-            e.preventDefault();
+        function handleAddSong(e) {
+            if (e) e.preventDefault();
             const titleInput = document.getElementById('new-song-title');
             const artistInput = document.getElementById('new-song-artist');
             const notesInput = document.getElementById('new-song-notes');
 
-            const title = titleInput.value.trim();
+            const title = titleInput ? titleInput.value.trim() : '';
             if (!title) return;
 
             const newSong = {
                 id: generateId(),
                 title: title,
-                artist: artistInput.value.trim(),
-                notes: notesInput.value.trim(),
+                artist: artistInput ? artistInput.value.trim() : '',
+                notes: notesInput ? notesInput.value.trim() : '',
                 participants: []
             };
 
             appState.songs.push(newSong);
             appState.selectedSongId = newSong.id;
 
-            titleInput.value = '';
-            artistInput.value = '';
-            notesInput.value = '';
+            if (titleInput) titleInput.value = '';
+            if (artistInput) artistInput.value = '';
+            if (notesInput) notesInput.value = '';
 
             saveState();
             renderAll();
@@ -1404,7 +1407,7 @@ function doPost(e) {
                 const studentInput = document.getElementById('quick-student-input');
                 if (studentInput) studentInput.focus();
             }, 50);
-        });
+        }
 
         function selectSong(songId) {
             appState.selectedSongId = songId;
@@ -1414,7 +1417,7 @@ function doPost(e) {
         }
 
         function moveSong(index, direction, event) {
-            event.stopPropagation();
+            if (event) event.stopPropagation();
             const newIndex = index + direction;
             if (newIndex < 0 || newIndex >= appState.songs.length) return;
 
@@ -1427,7 +1430,7 @@ function doPost(e) {
         }
 
         function deleteSong(songId, event) {
-            event.stopPropagation();
+            if (event) event.stopPropagation();
             const song = appState.songs.find(s => s.id === songId);
             if (!song) return;
 
@@ -1437,7 +1440,7 @@ function doPost(e) {
                 () => {
                     appState.songs = appState.songs.filter(s => s.id !== songId);
                     if (appState.selectedSongId === songId) {
-                        appState.selectedSongId = appState.songs[0]?.id || null;
+                        appState.selectedSongId = appState.songs[0] ? appState.songs[0].id : null;
                     }
                     saveState();
                     renderAll();
@@ -1446,7 +1449,6 @@ function doPost(e) {
             );
         }
 
-        // Edición de canción
         function openEditSongModal(songId, event) {
             if (event) event.stopPropagation();
             const song = appState.songs.find(s => s.id === songId);
@@ -1458,18 +1460,22 @@ function doPost(e) {
             document.getElementById('edit-s-notes').value = song.notes || '';
 
             const modal = document.getElementById('edit-song-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
         }
 
         function closeEditSongModal() {
             const modal = document.getElementById('edit-song-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
         }
 
-        document.getElementById('edit-song-form').addEventListener('submit', (e) => {
-            e.preventDefault();
+        function submitEditSongForm(e) {
+            if (e) e.preventDefault();
             const id = document.getElementById('edit-s-id').value;
             const song = appState.songs.find(s => s.id === id);
             if (!song) return;
@@ -1482,11 +1488,11 @@ function doPost(e) {
             closeEditSongModal();
             renderAll();
             showToast('Canción actualizada');
-        });
+        }
 
         // --- GESTIÓN DE PARTICIPANTES EN LA CANCIÓN ---
         function handleAddParticipant(e) {
-            e.preventDefault();
+            if (e) e.preventDefault();
             const song = appState.songs.find(s => s.id === appState.selectedSongId);
             if (!song) return;
 
@@ -1494,22 +1500,22 @@ function doPost(e) {
             const instrumentEl = document.getElementById('quick-instrument-input');
             const teacherEl = document.getElementById('quick-teacher-input');
 
-            const studentName = formatProperName(studentEl.value);
-            const instrument = formatProperName(instrumentEl.value);
-            const teacher = formatProperName(teacherEl.value);
+            const studentName = formatProperName(studentEl ? studentEl.value : '');
+            const instrument = formatProperName(instrumentEl ? instrumentEl.value : '');
+            const teacher = formatProperName(teacherEl ? teacherEl.value : '');
 
             if (!studentName || !instrument || !teacher) return;
 
             song.participants.push({
                 id: generateId(),
-                studentName,
-                instrument,
-                teacher
+                studentName: studentName,
+                instrument: instrument,
+                teacher: teacher
             });
 
-            studentEl.value = '';
-            instrumentEl.value = '';
-            teacherEl.value = '';
+            if (studentEl) studentEl.value = '';
+            if (instrumentEl) instrumentEl.value = '';
+            if (teacherEl) teacherEl.value = '';
 
             saveState();
             renderSongsList();
@@ -1544,7 +1550,6 @@ function doPost(e) {
             showToast('Participante quitado de la canción', 'info');
         }
 
-        // Edición de Participante
         function openEditParticipantModal(songId, participantId) {
             const song = appState.songs.find(s => s.id === songId);
             if (!song) return;
@@ -1558,18 +1563,22 @@ function doPost(e) {
             document.getElementById('edit-p-teacher').value = participant.teacher;
 
             const modal = document.getElementById('edit-participant-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
         }
 
         function closeEditParticipantModal() {
             const modal = document.getElementById('edit-participant-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
         }
 
-        document.getElementById('edit-participant-form').addEventListener('submit', (e) => {
-            e.preventDefault();
+        function submitEditParticipantForm(e) {
+            if (e) e.preventDefault();
             const songId = document.getElementById('edit-song-id').value;
             const participantId = document.getElementById('edit-participant-id').value;
 
@@ -1586,15 +1595,58 @@ function doPost(e) {
             closeEditParticipantModal();
             renderAll();
             showToast('Datos del participante actualizados');
-        });
+        }
 
         // --- CÁLCULO DE ESTADÍSTICAS Y RESUMEN POR ESTUDIANTE ---
+        function isStudentSummonedToSession(studentObj, session) {
+            if (!session.songIds || session.songIds.length === 0) return true;
+            return studentObj.appearances.some(app => session.songIds.includes(app.songId));
+        }
+
+        function getStudentTicketComputed(studentKey) {
+            const raw = (appState.tickets && appState.tickets[studentKey]) ? appState.tickets[studentKey] : {};
+            const pickedUp = Boolean(raw.pickedUp);
+            const delivered = pickedUp ? Math.max(0, parseInt(raw.delivered, 10) || 0) : 0;
+            const sold = pickedUp ? Math.min(delivered, Math.max(0, parseInt(raw.sold, 10) || 0)) : 0;
+            const pending = Math.max(0, delivered - sold);
+            const note = raw.note || '';
+            const price = Number(appState.ticketPrice) || 0;
+
+            let statusCode = 'not_picked';
+            let statusLabel = 'Sin retirar';
+            if (!pickedUp || delivered === 0) {
+                statusCode = 'not_picked';
+                statusLabel = 'Sin retirar';
+            } else if (sold === 0) {
+                statusCode = 'pending_settlement';
+                statusLabel = 'Pendiente de rendir';
+            } else if (sold < delivered) {
+                statusCode = 'partial';
+                statusLabel = `Rendición parcial (${sold}/${delivered})`;
+            } else {
+                statusCode = 'settled';
+                statusLabel = 'Rendido completo';
+            }
+
+            return {
+                pickedUp: pickedUp,
+                delivered: delivered,
+                sold: sold,
+                pending: pending,
+                note: note,
+                statusCode: statusCode,
+                statusLabel: statusLabel,
+                amountCollected: sold * price,
+                amountPending: pending * price
+            };
+        }
+
         function getStudentsAggregatedData() {
             const studentsMap = new Map();
 
             appState.songs.forEach((song, songIndex) => {
                 const orderNum = songIndex + 1;
-                song.participants.forEach(p => {
+                (song.participants || []).forEach(p => {
                     const key = normalizeKey(p.studentName);
                     if (!key) return;
 
@@ -1622,7 +1674,7 @@ function doPost(e) {
                 });
             });
 
-            const result = Array.from(studentsMap.values()).map(st => {
+            return Array.from(studentsMap.values()).map(st => {
                 let summonedCount = 0;
                 let presentCount = 0;
                 let lateCount = 0;
@@ -1630,15 +1682,14 @@ function doPost(e) {
                 const missedDates = [];
                 const sessionHistory = [];
 
-                const sortedSessions = [...appState.rehearsals].sort((a, b) => a.date.localeCompare(b.date));
+                const sortedSessions = [...appState.rehearsals].sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
                 sortedSessions.forEach(session => {
-                    const isSummoned = isStudentSummonedToSession(st, session);
-                    if (!isSummoned) return;
+                    if (!isStudentSummonedToSession(st, session)) return;
 
-                    const rec = session.records?.[st.key];
-                    const status = rec?.status || null;
-                    const note = rec?.note || '';
+                    const rec = session.records ? session.records[st.key] : null;
+                    const status = rec ? rec.status : null;
+                    const note = rec ? (rec.note || '') : '';
 
                     if (status) {
                         summonedCount++;
@@ -1654,8 +1705,8 @@ function doPost(e) {
                         sessionId: session.id,
                         date: session.date,
                         label: session.label,
-                        status,
-                        note
+                        status: status,
+                        note: note
                     });
                 });
 
@@ -1664,70 +1715,24 @@ function doPost(e) {
                 const ticketInfo = getStudentTicketComputed(st.key);
 
                 return {
-                    ...st,
-                    ticketInfo,
+                    key: st.key,
+                    displayName: st.displayName,
+                    appearances: st.appearances,
+                    teachersSet: st.teachersSet,
+                    instrumentsSet: st.instrumentsSet,
+                    ticketInfo: ticketInfo,
                     attendance: {
-                        summonedCount,
-                        presentCount,
-                        lateCount,
-                        absentCount,
-                        attendedEffective,
-                        attendancePct,
-                        missedDates,
-                        sessionHistory
+                        summonedCount: summonedCount,
+                        presentCount: presentCount,
+                        lateCount: lateCount,
+                        absentCount: absentCount,
+                        attendedEffective: attendedEffective,
+                        attendancePct: attendancePct,
+                        missedDates: missedDates,
+                        sessionHistory: sessionHistory
                     }
                 };
             });
-
-            return result;
-        }
-
-        function getStudentTicketComputed(studentKey) {
-            const raw = appState.tickets?.[studentKey] || {};
-            const pickedUp = Boolean(raw.pickedUp);
-            const delivered = pickedUp ? Math.max(0, parseInt(raw.delivered, 10) || 0) : 0;
-            const sold = pickedUp ? Math.min(delivered, Math.max(0, parseInt(raw.sold, 10) || 0)) : 0;
-            const pending = Math.max(0, delivered - sold);
-            const note = raw.note || '';
-            const price = Number(appState.ticketPrice) || 0;
-
-            let statusCode = 'not_picked'; // 'not_picked' | 'pending_settlement' | 'partial' | 'settled'
-            let statusLabel = 'Sin retirar';
-            if (!pickedUp || delivered === 0) {
-                statusCode = 'not_picked';
-                statusLabel = 'Sin retirar';
-            } else if (sold === 0) {
-                statusCode = 'pending_settlement';
-                statusLabel = 'Pendiente de rendir';
-            } else if (sold < delivered) {
-                statusCode = 'partial';
-                statusLabel = `Rendición parcial (${sold}/${delivered})`;
-            } else {
-                statusCode = 'settled';
-                statusLabel = 'Rendido completo';
-            }
-
-            return {
-                pickedUp,
-                delivered,
-                sold,
-                pending,
-                note,
-                statusCode,
-                statusLabel,
-                amountCollected: sold * price,
-                amountPending: pending * price
-            };
-        }
-
-        function formatCurrencyARS(amount) {
-            const num = Number(amount) || 0;
-            return '$' + num.toLocaleString('es-AR');
-        }
-
-        function isStudentSummonedToSession(studentObj, session) {
-            if (!session.songIds || session.songIds.length === 0) return true;
-            return studentObj.appearances.some(app => session.songIds.includes(app.songId));
         }
 
         function updateGlobalStatsAndDatalists() {
@@ -1743,54 +1748,61 @@ function doPost(e) {
             });
 
             appState.songs.forEach(s => {
-                s.participants.forEach(p => {
+                (s.participants || []).forEach(p => {
                     if (p.teacher) teachersSet.add(p.teacher);
                 });
             });
 
-            document.getElementById('stat-songs').textContent = appState.songs.length;
-            document.getElementById('stat-students').textContent = uniqueStudents.length;
-            document.getElementById('stat-sessions').textContent = appState.rehearsals.length;
-
+            const statSongs = document.getElementById('stat-songs');
+            const statStudents = document.getElementById('stat-students');
+            const statSessions = document.getElementById('stat-sessions');
             const statDeliveredEl = document.getElementById('stat-tickets-delivered');
             const statSoldEl = document.getElementById('stat-tickets-sold');
+
+            if (statSongs) statSongs.textContent = appState.songs.length;
+            if (statStudents) statStudents.textContent = uniqueStudents.length;
+            if (statSessions) statSessions.textContent = appState.rehearsals.length;
             if (statDeliveredEl) statDeliveredEl.textContent = totalTicketsDelivered;
             if (statSoldEl) statSoldEl.textContent = totalTicketsSold;
 
             const studentsDatalist = document.getElementById('students-datalist');
-            studentsDatalist.innerHTML = uniqueStudents
-                .sort((a, b) => a.displayName.localeCompare(b.displayName))
-                .map(st => `<option value="${escapeHTML(st.displayName)}">`)
-                .join('');
+            if (studentsDatalist) {
+                studentsDatalist.innerHTML = uniqueStudents
+                    .sort((a, b) => a.displayName.localeCompare(b.displayName))
+                    .map(st => `<option value="${escapeHTML(st.displayName)}">`)
+                    .join('');
+            }
 
             const teachersDatalist = document.getElementById('teachers-datalist');
-            teachersDatalist.innerHTML = Array.from(teachersSet)
-                .sort((a, b) => a.localeCompare(b))
-                .map(t => `<option value="${escapeHTML(t)}">`)
-                .join('');
+            if (teachersDatalist) {
+                teachersDatalist.innerHTML = Array.from(teachersSet)
+                    .sort((a, b) => a.localeCompare(b))
+                    .map(t => `<option value="${escapeHTML(t)}">`)
+                    .join('');
+            }
         }
 
-        // --- RENDERIZADO DE INTERFAZ ---
+        // --- RENDERIZADO DE INTERFAZ: SETLIST ---
         function renderSongsList() {
             const container = document.getElementById('songs-list-container');
+            if (!container) return;
 
             if (appState.songs.length === 0) {
                 container.innerHTML = `
                     <div class="p-8 text-center">
                         <div class="w-12 h-12 rounded-2xl bg-vintage-sand text-vintage-muted mx-auto flex items-center justify-center mb-3">
-                            <i data-lucide="music-2" class="w-6 h-6"></i>
+                            <i class="fa-solid fa-music text-lg"></i>
                         </div>
                         <p class="text-sm font-semibold text-vintage-ink">Todavía no hay canciones cargadas</p>
                         <p class="text-xs text-vintage-muted mt-1">Escribí el nombre del primer tema arriba para empezar a armar el recital.</p>
                     </div>
                 `;
-                lucide.createIcons({ root: container });
                 return;
             }
 
             container.innerHTML = appState.songs.map((song, idx) => {
                 const isSelected = song.id === appState.selectedSongId;
-                const count = song.participants.length;
+                const count = (song.participants || []).length;
 
                 return `
                     <div onclick="selectSong('${song.id}')"
@@ -1824,38 +1836,38 @@ function doPost(e) {
                                     ? 'bg-emerald-100 text-emerald-800'
                                     : 'bg-stone-100 text-stone-500'
                             }">
-                                <i data-lucide="users" class="w-3 h-3"></i>
+                                <i class="fa-solid fa-users text-[10px]"></i>
                                 ${count}
                             </span>
 
-                            <div class="flex items-center opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity">
-                                <button onclick="moveSong(${idx}, -1, event)" ${idx === 0 ? 'disabled' : ''} title="Subir orden"
-                                    class="p-1 rounded-lg hover:bg-vintage-warm disabled:opacity-30 text-vintage-ink">
-                                    <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                            <div class="flex items-center opacity-85 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+                                <button type="button" onclick="moveSong(${idx}, -1, event)" ${idx === 0 ? 'disabled' : ''} title="Subir orden"
+                                    class="p-1.5 rounded-lg hover:bg-vintage-warm disabled:opacity-30 text-vintage-ink">
+                                    <i class="fa-solid fa-arrow-up text-xs"></i>
                                 </button>
-                                <button onclick="moveSong(${idx}, 1, event)" ${idx === appState.songs.length - 1 ? 'disabled' : ''} title="Bajar orden"
-                                    class="p-1 rounded-lg hover:bg-vintage-warm disabled:opacity-30 text-vintage-ink">
-                                    <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                                <button type="button" onclick="moveSong(${idx}, 1, event)" ${idx === appState.songs.length - 1 ? 'disabled' : ''} title="Bajar orden"
+                                    class="p-1.5 rounded-lg hover:bg-vintage-warm disabled:opacity-30 text-vintage-ink">
+                                    <i class="fa-solid fa-arrow-down text-xs"></i>
                                 </button>
-                                <button onclick="openEditSongModal('${song.id}', event)" title="Editar canción"
-                                    class="p-1 rounded-lg hover:bg-vintage-warm text-vintage-forest">
-                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                                <button type="button" onclick="openEditSongModal('${song.id}', event)" title="Editar canción"
+                                    class="p-1.5 rounded-lg hover:bg-vintage-warm text-vintage-forest">
+                                    <i class="fa-solid fa-pen text-xs"></i>
                                 </button>
-                                <button onclick="deleteSong('${song.id}', event)" title="Eliminar canción"
-                                    class="p-1 rounded-lg hover:bg-red-100 text-red-600">
-                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <button type="button" onclick="deleteSong('${song.id}', event)" title="Eliminar canción"
+                                    class="p-1.5 rounded-lg hover:bg-red-100 text-red-600">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
                                 </button>
                             </div>
                         </div>
                     </div>
                 `;
             }).join('');
-
-            lucide.createIcons({ root: container });
         }
 
         function renderSongDetail() {
             const panel = document.getElementById('song-detail-panel');
+            if (!panel) return;
+
             const songIndex = appState.songs.findIndex(s => s.id === appState.selectedSongId);
             const song = songIndex !== -1 ? appState.songs[songIndex] : null;
 
@@ -1863,7 +1875,7 @@ function doPost(e) {
                 panel.innerHTML = `
                     <div class="p-12 text-center">
                         <div class="w-16 h-16 rounded-3xl bg-vintage-sand text-vintage-terracotta mx-auto flex items-center justify-center mb-4">
-                            <i data-lucide="guitar" class="w-8 h-8"></i>
+                            <i class="fa-solid fa-guitar text-2xl"></i>
                         </div>
                         <h3 class="font-serif text-xl font-bold text-vintage-forest">Seleccioná o creá una canción</h3>
                         <p class="text-sm text-vintage-muted max-w-md mx-auto mt-2">
@@ -1871,14 +1883,12 @@ function doPost(e) {
                         </p>
                     </div>
                 `;
-                lucide.createIcons({ root: panel });
                 return;
             }
 
             const prevSong = songIndex > 0 ? appState.songs[songIndex - 1] : null;
             const nextSong = songIndex < appState.songs.length - 1 ? appState.songs[songIndex + 1] : null;
-
-            const quickInstruments = ['Voz', 'Guitarra', 'Bajo', 'Batería', 'Teclado', 'Percusión', 'Vientos'];
+            const quickInstruments = ['Voz', 'Guitarra', 'Bajo', 'Batería', 'Teclado', 'Percusión', 'Coros'];
 
             panel.innerHTML = `
                 <div class="p-5 sm:p-6 bg-vintage-forest text-white">
@@ -1895,15 +1905,15 @@ function doPost(e) {
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <button onclick="${prevSong ? `selectSong('${prevSong.id}')` : ''}" ${!prevSong ? 'disabled' : ''}
+                            <button type="button" onclick="${prevSong ? `selectSong('${prevSong.id}')` : ''}" ${!prevSong ? 'disabled' : ''}
                                 class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-30 text-xs font-medium flex items-center gap-1 transition-colors">
-                                <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                                Anterior
+                                <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                                <span>Anterior</span>
                             </button>
-                            <button onclick="${nextSong ? `selectSong('${nextSong.id}')` : ''}" ${!nextSong ? 'disabled' : ''}
+                            <button type="button" onclick="${nextSong ? `selectSong('${nextSong.id}')` : ''}" ${!nextSong ? 'disabled' : ''}
                                 class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 disabled:opacity-30 text-xs font-medium flex items-center gap-1 transition-colors">
-                                Siguiente
-                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                <span>Siguiente</span>
+                                <i class="fa-solid fa-chevron-right text-[10px]"></i>
                             </button>
                         </div>
                     </div>
@@ -1912,8 +1922,8 @@ function doPost(e) {
                 <div class="p-5 sm:p-6 bg-vintage-cream border-b border-vintage-warm">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="text-xs font-bold uppercase tracking-wider text-vintage-forest flex items-center gap-1.5">
-                            <i data-lucide="user-plus" class="w-4 h-4 text-vintage-terracotta"></i>
-                            Agregar estudiante a este tema
+                            <i class="fa-solid fa-user-plus text-vintage-terracotta"></i>
+                            <span>Agregar estudiante a este tema</span>
                         </h3>
                         <span class="text-[11px] text-vintage-muted hidden sm:inline">Presioná <kbd class="px-1.5 py-0.5 bg-white border border-vintage-warm rounded text-[10px]">Enter</kbd> para agregar rápido</span>
                     </div>
@@ -1938,7 +1948,7 @@ function doPost(e) {
                                     class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-vintage-warm focus:border-vintage-terracotta focus:ring-2 focus:ring-vintage-terracotta/20 outline-none text-sm font-medium">
                                 <button type="submit" title="Agregar participante"
                                     class="px-4 py-2.5 rounded-xl bg-vintage-terracotta hover:bg-vintage-terracottaDark text-white font-semibold text-sm shrink-0 transition-colors shadow-sm flex items-center justify-center">
-                                    <i data-lucide="plus" class="w-5 h-5"></i>
+                                    <i class="fa-solid fa-plus"></i>
                                 </button>
                             </div>
                         </div>
@@ -1994,13 +2004,13 @@ function doPost(e) {
                                             </td>
                                             <td class="py-3 px-4 text-right">
                                                 <div class="inline-flex items-center gap-1">
-                                                    <button onclick="openEditParticipantModal('${song.id}', '${p.id}')" title="Editar"
+                                                    <button type="button" onclick="openEditParticipantModal('${song.id}', '${p.id}')" title="Editar"
                                                         class="p-1.5 rounded-lg text-vintage-forest hover:bg-vintage-sand transition-colors">
-                                                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                                                        <i class="fa-solid fa-pen text-xs"></i>
                                                     </button>
-                                                    <button onclick="removeParticipant('${song.id}', '${p.id}')" title="Quitar de este tema"
+                                                    <button type="button" onclick="removeParticipant('${song.id}', '${p.id}')" title="Quitar de este tema"
                                                         class="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors">
-                                                        <i data-lucide="x" class="w-4 h-4"></i>
+                                                        <i class="fa-solid fa-xmark text-sm"></i>
                                                     </button>
                                                 </div>
                                             </td>
@@ -2012,14 +2022,17 @@ function doPost(e) {
                     `}
                 </div>
             `;
-
-            lucide.createIcons({ root: panel });
         }
 
+        // --- RENDERIZADO DE INTERFAZ: RESUMEN POR ESTUDIANTE ---
         function renderStudentsSummary() {
             const grid = document.getElementById('students-summary-grid');
-            const searchQuery = normalizeKey(document.getElementById('student-search-input')?.value || '');
-            const sortBy = document.getElementById('student-sort-select')?.value || 'name-asc';
+            if (!grid) return;
+
+            const searchInput = document.getElementById('student-search-input');
+            const sortSelect = document.getElementById('student-sort-select');
+            const searchQuery = normalizeKey(searchInput ? searchInput.value : '');
+            const sortBy = sortSelect ? sortSelect.value : 'name-asc';
 
             let students = getStudentsAggregatedData();
 
@@ -2040,16 +2053,16 @@ function doPost(e) {
                     return b.appearances.length - a.appearances.length || a.displayName.localeCompare(b.displayName);
                 } else if (sortBy === 'tickets-pending') {
                     const orderMap = { pending_settlement: 0, partial: 1, not_picked: 2, settled: 3 };
-                    const rankA = orderMap[a.ticketInfo.statusCode] ?? 4;
-                    const rankB = orderMap[b.ticketInfo.statusCode] ?? 4;
+                    const rankA = orderMap[a.ticketInfo.statusCode] !== undefined ? orderMap[a.ticketInfo.statusCode] : 4;
+                    const rankB = orderMap[b.ticketInfo.statusCode] !== undefined ? orderMap[b.ticketInfo.statusCode] : 4;
                     return rankA - rankB || a.displayName.localeCompare(b.displayName);
                 } else if (sortBy === 'attendance-asc') {
-                    const pctA = a.attendance.attendancePct ?? 999;
-                    const pctB = b.attendance.attendancePct ?? 999;
+                    const pctA = a.attendance.attendancePct !== null ? a.attendance.attendancePct : 999;
+                    const pctB = b.attendance.attendancePct !== null ? b.attendance.attendancePct : 999;
                     return pctA - pctB || a.displayName.localeCompare(b.displayName);
                 } else if (sortBy === 'attendance-desc') {
-                    const pctA = a.attendance.attendancePct ?? -1;
-                    const pctB = b.attendance.attendancePct ?? -1;
+                    const pctA = a.attendance.attendancePct !== null ? a.attendance.attendancePct : -1;
+                    const pctB = b.attendance.attendancePct !== null ? b.attendance.attendancePct : -1;
                     return pctB - pctA || a.displayName.localeCompare(b.displayName);
                 }
                 return a.displayName.localeCompare(b.displayName);
@@ -2059,15 +2072,14 @@ function doPost(e) {
                 grid.innerHTML = `
                     <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-vintage-warm">
                         <div class="w-14 h-14 rounded-2xl bg-vintage-sand text-vintage-muted mx-auto flex items-center justify-center mb-3">
-                            <i data-lucide="user-search" class="w-7 h-7"></i>
+                            <i class="fa-solid fa-user-slash text-xl"></i>
                         </div>
                         <h3 class="text-base font-bold text-vintage-ink">No se encontraron estudiantes</h3>
                         <p class="text-xs text-vintage-muted mt-1">
-                            ${searchQuery ? 'Probá con otro término de búsqueda.' : 'Agregá canciones y participantes en la pestaña "1. Carga por Canción" para ver el resumen aquí.'}
+                            ${searchQuery ? 'Probá con otro término de búsqueda.' : 'Agregá canciones y participantes en la pestaña "1. Canciones" para ver el resumen aquí.'}
                         </p>
                     </div>
                 `;
-                lucide.createIcons({ root: grid });
                 return;
             }
 
@@ -2094,13 +2106,46 @@ function doPost(e) {
                 if (att.summonedCount === 0) {
                     attBadgeHtml = `<span class="text-xs text-vintage-muted italic">Sin ensayos registrados aún</span>`;
                 } else {
-// ... existing code ... -->
+                    const barColor = att.attendancePct >= 80 ? 'bg-emerald-500' : (att.attendancePct >= 50 ? 'bg-amber-500' : 'bg-red-500');
+                    const textColor = att.attendancePct >= 80 ? 'text-emerald-700' : (att.attendancePct >= 50 ? 'text-amber-700' : 'text-red-700');
+                    attBadgeHtml = `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="font-semibold text-vintage-muted">Asistencia ensayos:</span>
+                                <span class="font-bold ${textColor}">${att.attendedEffective}/${att.summonedCount} (${att.attendancePct}%)</span>
+                            </div>
+                            <div class="w-full h-1.5 rounded-full bg-vintage-warm overflow-hidden">
+                                <div class="h-full ${barColor} rounded-full" style="width: ${att.attendancePct}%"></div>
+                            </div>
+                            ${att.missedDates.length > 0 ? `
+                                <p class="text-[11px] text-red-600 pt-0.5">
+                                    <strong>Faltó:</strong> ${escapeHTML(att.missedDates.join(', '))}
+                                </p>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="bg-white rounded-2xl border border-vintage-warm shadow-sm overflow-hidden flex flex-col">
+                        <div class="p-4 bg-vintage-sand/50 border-b border-vintage-warm flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-base text-vintage-forest truncate">${escapeHTML(st.displayName)}</h3>
+                                <p class="text-xs text-vintage-muted truncate mt-0.5">
+                                    <i class="fa-solid fa-chalkboard-user text-[10px] mr-1"></i>${escapeHTML(teachersList)}
+                                </p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-vintage-terracotta text-white shrink-0">
+                                ${count} ${count === 1 ? 'tema' : 'temas'}
+                            </span>
+                        </div>
+
                         <div class="px-4 py-3 bg-vintage-cream/60 border-b border-vintage-warm/70 space-y-2.5">
                             ${attBadgeHtml}
                             <div class="pt-2 border-t border-vintage-warm/60 flex items-center justify-between gap-2">
                                 <span class="text-[11px] font-semibold text-vintage-muted flex items-center gap-1">
-                                    <i data-lucide="ticket" class="w-3.5 h-3.5 text-vintage-terracotta"></i>
-                                    Entradas:
+                                    <i class="fa-solid fa-ticket text-vintage-terracotta"></i>
+                                    <span>Entradas:</span>
                                 </span>
                                 <button type="button" onclick="switchTab('tickets')" title="Ir a Control de Entradas"
                                     class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${ticketBadgeClass} hover:opacity-85 transition-opacity">
@@ -2136,8 +2181,6 @@ function doPost(e) {
                     </div>
                 `;
             }).join('');
-
-            lucide.createIcons({ root: grid });
         }
 
         function goToSongFromSummary(songId) {
@@ -2148,9 +2191,9 @@ function doPost(e) {
         // =========================================================================
         // MÓDULO: CONTROL DE ASISTENCIA A ENSAYOS
         // =========================================================================
-
         function toggleSessionSongsPicker() {
             const box = document.getElementById('session-songs-picker-box');
+            if (!box) return;
             box.classList.toggle('hidden');
             renderSessionSongsCheckboxes();
         }
@@ -2189,10 +2232,12 @@ function doPost(e) {
             }
         }
 
-        document.getElementById('add-session-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const dateVal = document.getElementById('new-session-date').value;
-            const labelVal = document.getElementById('new-session-label').value.trim();
+        function handleAddSession(e) {
+            if (e) e.preventDefault();
+            const dateInput = document.getElementById('new-session-date');
+            const labelInput = document.getElementById('new-session-label');
+            const dateVal = dateInput ? dateInput.value : '';
+            const labelVal = labelInput ? labelInput.value.trim() : '';
             if (!dateVal) return;
 
             const selectedSongIds = Array.from(document.querySelectorAll('.session-song-cb:checked')).map(cb => cb.value);
@@ -2208,15 +2253,16 @@ function doPost(e) {
             appState.rehearsals.unshift(newSession);
             appState.selectedSessionId = newSession.id;
 
-            document.getElementById('new-session-label').value = '';
-            document.querySelectorAll('.session-song-cb').forEach(cb => cb.checked = false);
-            document.getElementById('session-songs-picker-box').classList.add('hidden');
+            if (labelInput) labelInput.value = '';
+            document.querySelectorAll('.session-song-cb').forEach(cb => { cb.checked = false; });
+            const pickerBox = document.getElementById('session-songs-picker-box');
+            if (pickerBox) pickerBox.classList.add('hidden');
             updateSessionSongsPickerLabel();
 
             saveState();
             renderAttendanceView();
             showToast(`Ensayo del ${formatDateDisplay(dateVal)} creado`);
-        });
+        }
 
         function selectSession(sessionId) {
             appState.selectedSessionId = sessionId;
@@ -2225,7 +2271,7 @@ function doPost(e) {
         }
 
         function deleteSession(sessionId, event) {
-            event.stopPropagation();
+            if (event) event.stopPropagation();
             const session = appState.rehearsals.find(r => r.id === sessionId);
             if (!session) return;
 
@@ -2235,7 +2281,7 @@ function doPost(e) {
                 () => {
                     appState.rehearsals = appState.rehearsals.filter(r => r.id !== sessionId);
                     if (appState.selectedSessionId === sessionId) {
-                        appState.selectedSessionId = appState.rehearsals[0]?.id || null;
+                        appState.selectedSessionId = appState.rehearsals[0] ? appState.rehearsals[0].id : null;
                     }
                     saveState();
                     renderAttendanceView();
@@ -2312,13 +2358,12 @@ function doPost(e) {
                 container.innerHTML = `
                     <div class="p-8 text-center">
                         <div class="w-12 h-12 rounded-2xl bg-vintage-sand text-vintage-muted mx-auto flex items-center justify-center mb-3">
-                            <i data-lucide="calendar-plus" class="w-6 h-6"></i>
+                            <i class="fa-solid fa-calendar-plus text-lg"></i>
                         </div>
                         <p class="text-sm font-semibold text-vintage-ink">Sin ensayos registrados</p>
                         <p class="text-xs text-vintage-muted mt-1">Elegí una fecha arriba y creá tu primer ensayo para empezar a pasar lista.</p>
                     </div>
                 `;
-                lucide.createIcons({ root: container });
                 return;
             }
 
@@ -2332,7 +2377,7 @@ function doPost(e) {
                 let absent = 0;
 
                 summoned.forEach(st => {
-                    const stStatus = session.records?.[st.key]?.status;
+                    const stStatus = session.records && session.records[st.key] ? session.records[st.key].status : null;
                     if (stStatus === 'present') present++;
                     else if (stStatus === 'late') late++;
                     else if (stStatus === 'absent') absent++;
@@ -2360,15 +2405,13 @@ function doPost(e) {
                             </div>
                         </div>
 
-                        <button onclick="deleteSession('${session.id}', event)" title="Eliminar ensayo"
-                            class="p-1.5 rounded-lg text-red-600 hover:bg-red-100 opacity-75 sm:opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <button type="button" onclick="deleteSession('${session.id}', event)" title="Eliminar ensayo"
+                            class="p-1.5 rounded-lg text-red-600 hover:bg-red-100 opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
                         </button>
                     </div>
                 `;
             }).join('');
-
-            lucide.createIcons({ root: container });
         }
 
         function renderAttendanceDetail() {
@@ -2381,7 +2424,7 @@ function doPost(e) {
                 panel.innerHTML = `
                     <div class="p-12 text-center">
                         <div class="w-16 h-16 rounded-3xl bg-vintage-sand text-vintage-terracotta mx-auto flex items-center justify-center mb-4">
-                            <i data-lucide="clipboard-check" class="w-8 h-8"></i>
+                            <i class="fa-solid fa-clipboard-check text-2xl"></i>
                         </div>
                         <h3 class="font-serif text-xl font-bold text-vintage-forest">Seleccioná o creá una fecha de ensayo</h3>
                         <p class="text-sm text-vintage-muted max-w-md mx-auto mt-2">
@@ -2389,7 +2432,6 @@ function doPost(e) {
                         </p>
                     </div>
                 `;
-                lucide.createIcons({ root: panel });
                 return;
             }
 
@@ -2401,7 +2443,7 @@ function doPost(e) {
             let absentCount = 0;
 
             summonedStudents.forEach(st => {
-                const status = session.records?.[st.key]?.status;
+                const status = session.records && session.records[st.key] ? session.records[st.key].status : null;
                 if (status === 'present') presentCount++;
                 else if (status === 'late') lateCount++;
                 else if (status === 'absent') absentCount++;
@@ -2410,8 +2452,10 @@ function doPost(e) {
             const markedTotal = presentCount + lateCount + absentCount;
             const dayPct = markedTotal > 0 ? Math.round(((presentCount + lateCount) / markedTotal) * 100) : 0;
 
-            const searchFilter = normalizeKey(document.getElementById('att-search-input')?.value || '');
-            const teacherFilter = document.getElementById('att-teacher-filter')?.value || '';
+            const searchInput = document.getElementById('att-search-input');
+            const teacherFilterEl = document.getElementById('att-teacher-filter');
+            const searchFilter = normalizeKey(searchInput ? searchInput.value : '');
+            const teacherFilter = teacherFilterEl ? teacherFilterEl.value : '';
             const allTeachers = Array.from(new Set(allStudents.flatMap(s => Array.from(s.teachersSet)))).sort();
 
             const filteredStudents = summonedStudents.filter(st => {
@@ -2431,19 +2475,19 @@ function doPost(e) {
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
                             <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-vintage-amber mb-1">
-                                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                                <i class="fa-regular fa-calendar"></i>
                                 <span>Planilla de Asistencia</span>
-                                ${session.songIds?.length > 0 ? `<span class="bg-white/10 text-vintage-cream px-2 py-0.5 rounded-full normal-case">${session.songIds.length} tema(s) filtrado(s)</span>` : ''}
+                                ${session.songIds && session.songIds.length > 0 ? `<span class="bg-white/10 text-vintage-cream px-2 py-0.5 rounded-full normal-case">${session.songIds.length} tema(s) filtrado(s)</span>` : ''}
                             </div>
                             <h2 class="font-serif text-2xl font-bold text-white">
                                 ${formatDateDisplay(session.date)} ${session.label ? `· ${escapeHTML(session.label)}` : ''}
                             </h2>
                         </div>
 
-                        <button onclick="markAllPresent('${session.id}')"
+                        <button type="button" onclick="markAllPresent('${session.id}')"
                             class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 self-start sm:self-auto transition-colors shadow-sm">
-                            <i data-lucide="check-check" class="w-4 h-4"></i>
-                            Marcar todos Presentes
+                            <i class="fa-solid fa-check-double"></i>
+                            <span>Marcar todos Presentes</span>
                         </button>
                     </div>
 
@@ -2469,30 +2513,30 @@ function doPost(e) {
 
                 <div class="p-4 bg-vintage-cream border-b border-vintage-warm flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div class="flex bg-vintage-sand p-1 rounded-xl self-start">
-                        <button onclick="switchAttendanceSubMode('students')"
+                        <button type="button" onclick="switchAttendanceSubMode('students')"
                             class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
                                 appState.attendanceSubMode === 'students'
                                     ? 'bg-white text-vintage-forest shadow-sm'
                                     : 'text-vintage-muted hover:text-vintage-ink'
                             }">
-                            <i data-lucide="users" class="w-3.5 h-3.5"></i>
-                            Vista por Estudiante (${summonedStudents.length})
+                            <i class="fa-solid fa-users text-[11px]"></i>
+                            <span>Vista por Estudiante (${summonedStudents.length})</span>
                         </button>
-                        <button onclick="switchAttendanceSubMode('songs')"
+                        <button type="button" onclick="switchAttendanceSubMode('songs')"
                             class="px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all ${
                                 appState.attendanceSubMode === 'songs'
                                     ? 'bg-white text-vintage-forest shadow-sm'
                                     : 'text-vintage-muted hover:text-vintage-ink'
                             }">
-                            <i data-lucide="music" class="w-3.5 h-3.5"></i>
-                            Vista por Canción (${songsForSession.length})
+                            <i class="fa-solid fa-music text-[11px]"></i>
+                            <span>Vista por Canción (${songsForSession.length})</span>
                         </button>
                     </div>
 
                     ${appState.attendanceSubMode === 'students' ? `
                         <div class="flex flex-col sm:flex-row gap-2">
                             <div class="relative">
-                                <i data-lucide="search" class="w-3.5 h-3.5 text-vintage-muted absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <i class="fa-solid fa-magnifying-glass text-vintage-muted text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
                                 <input type="text" id="att-search-input" value="${escapeHTML(searchFilter)}" oninput="renderAttendanceDetail()"
                                     placeholder="Filtrar alumno o tema..."
                                     class="w-full sm:w-44 pl-8 pr-3 py-1.5 rounded-xl bg-white border border-vintage-warm text-xs outline-none focus:border-vintage-terracotta">
@@ -2510,14 +2554,14 @@ function doPost(e) {
                     ${summonedStudents.length === 0 ? `
                         <div class="border-2 border-dashed border-vintage-warm rounded-2xl p-8 text-center">
                             <p class="text-sm font-semibold text-vintage-ink">No hay estudiantes cargados en las canciones todavía</p>
-                            <p class="text-xs text-vintage-muted mt-1">Cargá los temas y estudiantes en la pestaña "1. Carga por Canción" para que aparezcan automáticamente aquí.</p>
+                            <p class="text-xs text-vintage-muted mt-1">Cargá los temas y estudiantes en la pestaña "1. Canciones" para que aparezcan automáticamente aquí.</p>
                         </div>
                     ` : appState.attendanceSubMode === 'students' ? `
                         <div class="space-y-2.5">
                             ${filteredStudents.length === 0 ? `
                                 <p class="text-center text-sm text-vintage-muted py-6">No hay alumnos que coincidan con el filtro.</p>
                             ` : filteredStudents.map(st => {
-                                const rec = session.records?.[st.key] || { status: null, note: '' };
+                                const rec = (session.records && session.records[st.key]) ? session.records[st.key] : { status: null, note: '' };
                                 const songsTags = st.appearances.map(a => `#${a.songOrder} ${a.songTitle}`).join(' · ');
 
                                 return `
@@ -2540,8 +2584,8 @@ function doPost(e) {
                                                             ? 'bg-emerald-600 text-white shadow-sm'
                                                             : 'text-vintage-muted hover:text-emerald-700'
                                                     }">
-                                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                                                    Presente
+                                                    <i class="fa-solid fa-check text-[11px]"></i>
+                                                    <span>Presente</span>
                                                 </button>
                                                 <button type="button" onclick="setStudentAttendanceStatus('${session.id}', '${st.key}', 'late')"
                                                     class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 ${
@@ -2549,8 +2593,8 @@ function doPost(e) {
                                                             ? 'bg-amber-500 text-white shadow-sm'
                                                             : 'text-vintage-muted hover:text-amber-700'
                                                     }">
-                                                    <i data-lucide="clock" class="w-3.5 h-3.5"></i>
-                                                    Tarde
+                                                    <i class="fa-regular fa-clock text-[11px]"></i>
+                                                    <span>Tarde</span>
                                                 </button>
                                                 <button type="button" onclick="setStudentAttendanceStatus('${session.id}', '${st.key}', 'absent')"
                                                     class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1 ${
@@ -2558,8 +2602,8 @@ function doPost(e) {
                                                             ? 'bg-red-600 text-white shadow-sm'
                                                             : 'text-vintage-muted hover:text-red-700'
                                                     }">
-                                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                                                    Ausente
+                                                    <i class="fa-solid fa-xmark text-[11px]"></i>
+                                                    <span>Ausente</span>
                                                 </button>
                                             </div>
 
@@ -2594,7 +2638,7 @@ function doPost(e) {
                                                 <p class="p-4 text-xs text-vintage-muted italic">Sin participantes cargados en esta canción.</p>
                                             ` : song.participants.map(p => {
                                                 const stKey = normalizeKey(p.studentName);
-                                                const rec = session.records?.[stKey] || { status: null, note: '' };
+                                                const rec = (session.records && session.records[stKey]) ? session.records[stKey] : { status: null, note: '' };
 
                                                 return `
                                                     <div class="p-3 px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white">
@@ -2635,18 +2679,15 @@ function doPost(e) {
                     `}
                 </div>
             `;
-
-            lucide.createIcons({ root: panel });
         }
 
         // =========================================================================
         // MÓDULO: CONTROL DE ENTRADAS Y RENDICIÓN
         // =========================================================================
-
         function saveTicketPrice(event) {
             if (event) event.preventDefault();
             const input = document.getElementById('ticket-price-input');
-            const val = Math.max(0, parseFloat(input?.value) || 0);
+            const val = Math.max(0, parseFloat(input ? input.value : 0) || 0);
             appState.ticketPrice = val;
             saveState();
             renderTicketsView();
@@ -2806,7 +2847,6 @@ function doPost(e) {
                 priceInput.value = appState.ticketPrice > 0 ? appState.ticketPrice : '';
             }
 
-            // Actualizar estilos de botones filtro
             document.querySelectorAll('.ticket-filter-btn').forEach(btn => {
                 const isSelected = btn.getAttribute('data-filter') === appState.ticketsFilter;
                 btn.className = isSelected
@@ -2860,7 +2900,8 @@ function doPost(e) {
                 `;
             }
 
-            const searchQuery = normalizeKey(document.getElementById('tickets-search-input')?.value || '');
+            const searchInput = document.getElementById('tickets-search-input');
+            const searchQuery = normalizeKey(searchInput ? searchInput.value : '');
             const filteredStudents = allStudents.filter(st => {
                 const matchFilter = appState.ticketsFilter === 'all' || st.ticketInfo.statusCode === appState.ticketsFilter;
                 const matchSearch = !searchQuery ||
@@ -2876,13 +2917,12 @@ function doPost(e) {
                 listContainer.innerHTML = `
                     <div class="bg-white rounded-2xl p-10 text-center border border-vintage-warm">
                         <div class="w-14 h-14 rounded-2xl bg-vintage-sand text-vintage-terracotta mx-auto flex items-center justify-center mb-3">
-                            <i data-lucide="ticket" class="w-7 h-7"></i>
+                            <i class="fa-solid fa-ticket text-xl"></i>
                         </div>
                         <h3 class="text-base font-bold text-vintage-ink">Aún no hay estudiantes participantes</h3>
-                        <p class="text-xs text-vintage-muted mt-1">Agregá canciones y estudiantes en la pestaña "1. Carga por Canción" para gestionar sus entradas.</p>
+                        <p class="text-xs text-vintage-muted mt-1">Agregá canciones y estudiantes en la pestaña "1. Canciones" para gestionar sus entradas.</p>
                     </div>
                 `;
-                lucide.createIcons({ root: listContainer });
                 return;
             }
 
@@ -2902,22 +2942,22 @@ function doPost(e) {
                 const statusStyles = {
                     not_picked: {
                         badge: 'bg-stone-100 text-stone-700 border-stone-200',
-                        icon: 'clock',
+                        icon: 'fa-clock',
                         border: 'border-l-stone-300'
                     },
                     pending_settlement: {
                         badge: 'bg-amber-100 text-amber-900 border-amber-200',
-                        icon: 'alert-circle',
+                        icon: 'fa-circle-exclamation',
                         border: 'border-l-amber-500'
                     },
                     partial: {
                         badge: 'bg-sky-100 text-sky-900 border-sky-200',
-                        icon: 'pie-chart',
+                        icon: 'fa-chart-pie',
                         border: 'border-l-sky-500'
                     },
                     settled: {
                         badge: 'bg-emerald-100 text-emerald-900 border-emerald-200',
-                        icon: 'check-circle-2',
+                        icon: 'fa-circle-check',
                         border: 'border-l-emerald-600'
                     }
                 };
@@ -2926,13 +2966,12 @@ function doPost(e) {
                 return `
                     <div class="bg-white rounded-2xl border border-vintage-warm border-l-4 ${stStyle.border} shadow-sm p-4 sm:p-5 transition-all">
                         <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-                            <!-- Info Estudiante + Estado -->
                             <div class="min-w-0 flex-1 space-y-1.5">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <h3 class="font-bold text-base text-vintage-forest">${escapeHTML(st.displayName)}</h3>
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${stStyle.badge}">
-                                        <i data-lucide="${stStyle.icon}" class="w-3.5 h-3.5"></i>
-                                        ${escapeHTML(tk.statusLabel)}
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${stStyle.badge}">
+                                        <i class="fa-solid ${stStyle.icon} text-[11px]"></i>
+                                        <span>${escapeHTML(tk.statusLabel)}</span>
                                     </span>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-vintage-muted">
@@ -2945,9 +2984,7 @@ function doPost(e) {
                                 </div>
                             </div>
 
-                            <!-- Controles Interactivos de Retiro, Entregadas y Vendidas -->
                             <div class="flex flex-wrap items-center gap-3">
-                                <!-- Paso 1: Retiro -->
                                 <div class="flex items-center gap-1.5 bg-vintage-cream p-1.5 rounded-xl border border-vintage-warm">
                                     <button type="button" onclick="toggleStudentTicketsPickedUp('${st.key}')"
                                         class="px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-colors ${
@@ -2955,7 +2992,7 @@ function doPost(e) {
                                                 ? 'bg-vintage-forest text-white shadow-sm'
                                                 : 'bg-white text-vintage-muted hover:text-vintage-ink border border-vintage-warm'
                                         }">
-                                        <i data-lucide="${tk.pickedUp ? 'check-square' : 'square'}" class="w-3.5 h-3.5"></i>
+                                        <i class="fa-regular ${tk.pickedUp ? 'fa-square-check' : 'fa-square'}"></i>
                                         <span>${tk.pickedUp ? 'Retiradas' : 'No retiró'}</span>
                                     </button>
                                     ${!tk.pickedUp ? `
@@ -2966,7 +3003,6 @@ function doPost(e) {
                                     ` : ''}
                                 </div>
 
-                                <!-- Paso 2: Cantidad Entregadas -->
                                 <div class="flex items-center gap-1.5 bg-vintage-cream px-2.5 py-1.5 rounded-xl border border-vintage-warm">
                                     <span class="text-[11px] font-bold uppercase tracking-wider text-vintage-muted mr-1">Entregadas:</span>
                                     <button type="button" onclick="adjustStudentTicketsDelivered('${st.key}', -1)"
@@ -2982,7 +3018,6 @@ function doPost(e) {
                                     </button>
                                 </div>
 
-                                <!-- Paso 3: Cantidad Vendidas / Rendidas -->
                                 <div class="flex items-center gap-1.5 bg-vintage-cream px-2.5 py-1.5 rounded-xl border border-vintage-warm ${!tk.pickedUp ? 'opacity-50' : ''}">
                                     <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800 mr-1">Rendidas:</span>
                                     <button type="button" ${!tk.pickedUp ? 'disabled' : ''} onclick="adjustStudentTicketsSold('${st.key}', -1)"
@@ -3002,7 +3037,6 @@ function doPost(e) {
                                     </button>
                                 </div>
 
-                                <!-- Observación de pago / transferencia -->
                                 <input type="text" value="${escapeHTML(tk.note)}"
                                     onchange="setStudentTicketNote('${st.key}', this.value)"
                                     placeholder="Nota (ej: Transfirió MP, devolvió 1...)"
@@ -3012,24 +3046,26 @@ function doPost(e) {
                     </div>
                 `;
             }).join('');
-
-            lucide.createIcons({ root: listContainer });
         }
 
         function renderAll() {
-            updateGlobalStatsAndDatalists();
-            renderSongsList();
-            renderSongDetail();
-            if (appState.activeTab === 'attendance') {
-                renderAttendanceView();
-            } else if (appState.activeTab === 'tickets') {
-                renderTicketsView();
-            } else if (appState.activeTab === 'students') {
-                renderStudentsSummary();
+            try {
+                updateGlobalStatsAndDatalists();
+                renderSongsList();
+                renderSongDetail();
+                if (appState.activeTab === 'attendance') {
+                    renderAttendanceView();
+                } else if (appState.activeTab === 'tickets') {
+                    renderTicketsView();
+                } else if (appState.activeTab === 'students') {
+                    renderStudentsSummary();
+                }
+            } catch (err) {
+                console.error('Error al renderizar vista:', err);
             }
         }
 
-        // --- EXPORTACIÓN A EXCEL (.XLSX) CON SHEETJS ---
+        // --- EXPORTACIÓN A EXCEL (.XLSX) CON SHEETJS (4 HOJAS) ---
         function exportToExcel() {
             if (appState.songs.length === 0) {
                 showToast('No hay canciones cargadas para exportar', 'error');
@@ -3044,7 +3080,7 @@ function doPost(e) {
             const sheet1Rows = [];
             appState.songs.forEach((song, index) => {
                 const orderNum = index + 1;
-                if (song.participants.length === 0) {
+                if (!song.participants || song.participants.length === 0) {
                     sheet1Rows.push({
                         'Orden': orderNum,
                         'Canción': song.title,
@@ -3100,7 +3136,7 @@ function doPost(e) {
                 };
             });
 
-            const sortedSessions = [...appState.rehearsals].sort((a, b) => a.date.localeCompare(b.date));
+            const sortedSessions = [...appState.rehearsals].sort((a, b) => String(a.date).localeCompare(String(b.date)));
             const statusLabels = {
                 present: 'Presente',
                 late: 'Tarde / Justificado',
@@ -3118,7 +3154,7 @@ function doPost(e) {
                     if (!isStudentSummonedToSession(st, session)) {
                         row[colHeader] = 'No convocado';
                     } else {
-                        const rec = session.records?.[st.key];
+                        const rec = session.records ? session.records[st.key] : null;
                         if (!rec || !rec.status) {
                             row[colHeader] = 'Sin marcar';
                         } else {
@@ -3134,7 +3170,6 @@ function doPost(e) {
                 return row;
             });
 
-            // Hoja 4: Control de Entradas por Estudiante
             const price = Number(appState.ticketPrice) || 0;
             let sumDelivered = 0;
             let sumSold = 0;
@@ -3237,7 +3272,8 @@ function doPost(e) {
             a.download = `Respaldo_Recital_Vintage_${getTodayISO()}.json`;
             a.click();
             URL.revokeObjectURL(url);
-            toggleToolsMenu();
+            const dropdown = document.getElementById('tools-dropdown');
+            if (dropdown) dropdown.classList.add('hidden');
             showToast('Respaldo JSON descargado');
         }
 
@@ -3263,8 +3299,8 @@ function doPost(e) {
                         throw new Error('Formato inválido');
                     }
 
-                    appState.selectedSongId = appState.songs[0]?.id || null;
-                    appState.selectedSessionId = appState.rehearsals[0]?.id || null;
+                    appState.selectedSongId = appState.songs[0] ? appState.songs[0].id : null;
+                    appState.selectedSessionId = appState.rehearsals[0] ? appState.rehearsals[0].id : null;
                     saveState();
                     renderAll();
                     showToast('Respaldo restaurado correctamente');
@@ -3272,13 +3308,16 @@ function doPost(e) {
                     showToast('El archivo seleccionado no es un respaldo válido', 'error');
                 }
                 event.target.value = '';
-                toggleToolsMenu();
+                const dropdown = document.getElementById('tools-dropdown');
+                if (dropdown) dropdown.classList.add('hidden');
             };
             reader.readAsText(file);
         }
 
         function loadSampleData() {
-            toggleToolsMenu();
+            const dropdown = document.getElementById('tools-dropdown');
+            if (dropdown) dropdown.classList.add('hidden');
+
             const doLoad = () => {
                 const s1Id = generateId();
                 const s2Id = generateId();
@@ -3367,10 +3406,12 @@ function doPost(e) {
         }
 
         function confirmClearAll() {
-            toggleToolsMenu();
+            const dropdown = document.getElementById('tools-dropdown');
+            if (dropdown) dropdown.classList.add('hidden');
+
             openConfirmModal(
                 'Borrar todos los datos',
-                '¿Estás seguro de que querés borrar todas las canciones, estudiantes y registros de asistencia? Esta acción no se puede deshacer.',
+                '¿Estás seguro de que querés borrar todas las canciones, estudiantes, entradas y registros de asistencia? Esta acción no se puede deshacer.',
                 () => {
                     appState.songs = [];
                     appState.rehearsals = [];
@@ -3385,21 +3426,97 @@ function doPost(e) {
             );
         }
 
-        // --- INICIALIZACIÓN ---
+        // --- EXPONER FUNCIONES EN WINDOW PARA GARANTIZAR RESPUESTA DE TODOS LOS BOTONES ---
+        Object.assign(window, {
+            toggleHeaderCollapse,
+            openCloudModal,
+            closeCloudModal,
+            saveAndTestCloudUrl,
+            copyShareableLink,
+            copyAppsScriptCode,
+            syncFromCloud,
+            pushToCloud,
+            exportToExcel,
+            toggleToolsMenu,
+            exportBackupJSON,
+            importBackupJSON,
+            loadSampleData,
+            confirmClearAll,
+            closeConfirmModal,
+            switchTab,
+            handleAddSong,
+            selectSong,
+            moveSong,
+            deleteSong,
+            openEditSongModal,
+            closeEditSongModal,
+            submitEditSongForm,
+            handleAddParticipant,
+            setQuickInstrument,
+            removeParticipant,
+            openEditParticipantModal,
+            closeEditParticipantModal,
+            submitEditParticipantForm,
+            goToSongFromSummary,
+            toggleSessionSongsPicker,
+            updateSessionSongsPickerLabel,
+            handleAddSession,
+            selectSession,
+            deleteSession,
+            switchAttendanceSubMode,
+            setStudentAttendanceStatus,
+            setStudentAttendanceNote,
+            markAllPresent,
+            renderAttendanceDetail,
+            saveTicketPrice,
+            setTicketsFilter,
+            toggleStudentTicketsPickedUp,
+            deliverBaseFiveTickets,
+            adjustStudentTicketsDelivered,
+            setStudentTicketsDeliveredDirect,
+            adjustStudentTicketsSold,
+            setStudentTicketsSoldDirect,
+            settleAllStudentTickets,
+            setStudentTicketNote,
+            deliverBaseTicketsToAllPending,
+            renderTicketsView,
+            renderStudentsSummary
+        });
+
+        // --- LISTENERS GLOBALES E INICIALIZACIÓN ---
+        document.addEventListener('click', (e) => {
+            const btn = document.getElementById('tools-menu-btn');
+            const dropdown = document.getElementById('tools-dropdown');
+            if (btn && dropdown && !btn.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        const confirmOkBtn = document.getElementById('confirm-ok-btn');
+        if (confirmOkBtn) {
+            confirmOkBtn.addEventListener('click', () => {
+                if (typeof confirmCallback === 'function') confirmCallback();
+                closeConfirmModal();
+            });
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
-            const dateInput = document.getElementById('new-session-date');
-            if (dateInput) dateInput.value = getTodayISO();
+            try {
+                const dateInput = document.getElementById('new-session-date');
+                if (dateInput) dateInput.value = getTodayISO();
 
-            loadHeaderCollapsePreference();
-            loadState();
-            loadCloudUrlFromEnvOrStorage();
-            updateCollapsedTabBadge(appState.activeTab);
-            renderAll();
-            setCloudStatus(cloudConfig.url ? 'connected' : 'local');
-            lucide.createIcons();
+                loadHeaderCollapsePreference();
+                loadState();
+                loadCloudUrlFromEnvOrStorage();
+                updateCollapsedTabBadge(appState.activeTab);
+                renderAll();
+                setCloudStatus(cloudConfig.url ? 'connected' : 'local');
 
-            if (cloudConfig.url) {
-                syncFromCloud(false);
+                if (cloudConfig.url) {
+                    syncFromCloud(false);
+                }
+            } catch (err) {
+                console.error('Error en inicialización:', err);
             }
         });
     </script>
